@@ -4,13 +4,22 @@
 
 Ferrobreach will find weaknesses in web apps and AWS, show how they join into one attack, and give the exact fix for each one. It is written in Rust, runs on your own computer as one program, and is built in 12 milestones. Each milestone starts only after a go-ahead.
 
-**What you get at three points**
+**All 12 milestones**
 
-| After | You have |
-| --- | --- |
-| M3 | A web app scanner that finds problems, explains the fixes and proves they worked (v0.1) |
-| M6 | Web and AWS checks, joined attack paths and a dashboard: ready to show in your portfolio (v0.5) |
-| M12 | The full tool, a public comparison with Prowler and an illustrated guide (v1.0) |
+- **M1, Foundation:** the project setup, the safety gate that allows only permitted targets, and the practice lab.
+- **M2, Web app from outside:** checks for open ports, HTTPS, security headers, cookies, exposed files and DNS.
+- **M3, Fixes and reports (version 0.1):** a fix for every M2 problem, a new check after you fix it, and reports.
+- **M4, Inside AWS:** 12 core AWS checks, each with its fix, using read-only access.
+- **M5, Attack paths:** joins web and AWS problems into one path and shows what to fix first.
+- **M6, Dashboard (version 0.5):** findings, attack path pictures, fixes and scan history. This is the first version for your portfolio.
+- **M7, Active app tests:** tests for login, access control, injection and server-side request forgery (SSRF). Off until you allow it.
+- **M8, AWS in depth:** about 45 more checks, all regions, and how an attacker gains more permissions.
+- **M9, Code checks:** finds secrets, weak packages, and Terraform and Docker problems, and can stop an unsafe pull request.
+- **M10, Guided fixes:** makes safe AWS changes one at a time, only after your yes, with undo.
+- **M11, Watch and alert:** scheduled scans, alerts for new problems, and OWASP and CIS views.
+- **M12, Release (version 1.0):** Prowler import, a public comparison, Mac and Linux downloads, and the finished usage guide.
+
+The "Milestones" section further down has the details: what gets built, what you learn, and when each one is done.
 
 **How I read your message**
 
