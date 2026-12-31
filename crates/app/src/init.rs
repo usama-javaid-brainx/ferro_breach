@@ -1,0 +1,168 @@
+//! `ferrobreach init`: make the permission file.
+
+use std::error::Error;
+use std::fs::OpenOptions;
+use std::io::{self, BufRead, Write};
+use std::path::Path;
+
+use chrono::{Days, Local, NaiveDate};
+use ferrobreach_core::scope::Scope;
+
+struct Answers {
+    owner: String,
+    name: String,
+    hosts: Vec<String>,
+    accounts: Vec<String>,
+    expires: NaiveDate,
+}
+
+pub fn run(path: &Path, lab: bool) -> Result<(), Box<dyn Error>> {
+    if path.exists() {
+        return Err(already_there(path).into());
+    }
+    let today = Local::now().date_naive();
+    let answers = if lab {
+        lab_answers(today)
+    } else {
+        ask(&mut io::stdin().lock(), &mut io::stdout(), today)?
+    };
+    let text = write_scope(&answers);
+    // Never save a file that the gate itself would refuse.
+    Scope::parse(&text)?;
+
+    // create_new fails if the file appeared in the meantime, so it is never replaced.
+    let mut file = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path)
+        .map_err(|e| match e.kind() {
+            io::ErrorKind::AlreadyExists => already_there(path),
+            _ => format!("I can't write {}: {e}", path.display()),
+        })?;
+    file.write_all(text.as_bytes())?;
+    println!("Created {}", path.display());
+    println!("Next: ferrobreach check {}", answers.name);
+    Ok(())
+}
+
+fn already_there(path: &Path) -> String {
+    format!(
+        "{} already exists. Change it by hand, so no permission is lost",
+        path.display()
+    )
+}
+
+fn lab_answers(today: NaiveDate) -> Answers {
+    Answers {
+        owner: "Me, for my own practice lab".to_string(),
+        name: "my-lab".to_string(),
+        hosts: vec!["localhost".to_string(), "127.0.0.1".to_string()],
+        // The pretend AWS account of moto always has this number.
+        accounts: vec!["123456789012".to_string()],
+        expires: in_days(today, 90),
+    }
+}
+
+fn ask(
+    input: &mut impl BufRead,
+    output: &mut impl Write,
+    today: NaiveDate,
+) -> Result<Answers, Box<dyn Error>> {
+    let mut question = |text: &str| -> Result<String, Box<dyn Error>> {
+        write!(output, "{text} ")?;
+        output.flush()?;
+        let mut line = String::new();
+        if input.read_line(&mut line)? == 0 {
+            return Err("no answer, so nothing was saved".into());
+        }
+        Ok(line.trim().to_string())
+    };
+
+    let owner = question("Who owns this app and gave you permission?")?;
+    if owner.is_empty() {
+        return Err("without an owner there is no permission, so nothing was saved".into());
+    }
+    let name = question("A short name for it, such as my-shop:")?;
+    let hosts = question("Hosts, with commas between them:")?;
+    let accounts = question("AWS account numbers, or press Enter for none:")?;
+    let suggestion = in_days(today, 30);
+    let expires = question(&format!(
+        "Last day of the permission (press Enter for {suggestion}):"
+    ))?;
+    let expires = if expires.is_empty() {
+        suggestion
+    } else {
+        expires
+            .parse()
+            .map_err(|_| "write the date like 2027-03-31")?
+    };
+    Ok(Answers {
+        owner,
+        name,
+        hosts: split(&hosts),
+        accounts: split(&accounts),
+        expires,
+    })
+}
+
+fn in_days(today: NaiveDate, days: u64) -> NaiveDate {
+    today.checked_add_days(Days::new(days)).unwrap_or(today)
+}
+
+fn split(text: &str) -> Vec<String> {
+    text.split(',')
+        .map(|part| part.trim().to_string())
+        .filter(|part| !part.is_empty())
+        .collect()
+}
+
+fn write_scope(a: &Answers) -> String {
+    format!(
+        "# Your written permission. Ferrobreach tests only what is in this file.\n\
+         owner = {owner:?}\n\
+         expires = \"{expires}\"\n\
+         \n\
+         [[target]]\n\
+         name = {name:?}\n\
+         # look = only look, active = also test attacks, fix = also change settings\n\
+         level = \"look\"\n\
+         hosts = {hosts:?}\n\
+         aws_accounts = {accounts:?}\n",
+        owner = a.owner,
+        expires = a.expires,
+        name = a.name,
+        hosts = a.hosts,
+        accounts = a.accounts,
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn answer(text: &str) -> Result<Answers, Box<dyn Error>> {
+        let today = "2027-01-01".parse().unwrap();
+        ask(&mut text.as_bytes(), &mut Vec::new(), today)
+    }
+
+    #[test]
+    fn answers_become_a_valid_scope() {
+        let a = answer("Ana \"Boss\" Doe\nmy-shop\nshop.example, api.example\n\n\n").unwrap();
+        assert_eq!(a.expires.to_string(), "2027-01-31");
+        let scope = Scope::parse(&write_scope(&a)).unwrap();
+        assert_eq!(scope.owner(), "Ana \"Boss\" Doe");
+    }
+
+    #[test]
+    fn missing_or_wrong_answers_stop() {
+        assert!(answer("").is_err());
+        assert!(answer("\nx\ny\n\n\n").is_err());
+        assert!(answer("Ana\nx\na.example\n\nsoon\n").is_err());
+    }
+
+    #[test]
+    fn lab_scope_is_valid() {
+        let a = lab_answers("2027-01-01".parse().unwrap());
+        assert!(Scope::parse(&write_scope(&a)).is_ok());
+    }
+}

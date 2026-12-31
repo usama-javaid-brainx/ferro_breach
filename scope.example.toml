@@ -1,0 +1,13 @@
+# Copy this to scope.toml, or run: ferrobreach init
+# Ferrobreach tests only what is in the file, and only until the last day.
+
+owner = "Ana Example, owner of the shop"   # who gave the permission
+expires = "2027-03-31"                     # the last day that is allowed
+
+[[target]]
+name = "my-shop"                # the short name you type
+level = "look"                  # look, active or fix. See docs/features/test-levels.md
+hosts = ["shop.example", "api.shop.example"]   # exact names. No https://, ports or *
+aws_accounts = ["123456789012"]
+
+# Add more [[target]] blocks for more apps.

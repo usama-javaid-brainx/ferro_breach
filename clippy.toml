@@ -1,0 +1,3 @@
+# Tests may use unwrap: a panic there is simply a failed test.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
