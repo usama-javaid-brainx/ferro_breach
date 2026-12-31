@@ -1,0 +1,13 @@
+# Build output
+/target
+
+# Your private files. They name real targets and hold real results.
+/scope.toml
+/.ferrobreach/
+*.pem
+.env
+!/lab/weak-app/.env
+
+# Computer clutter
+.DS_Store
+node_modules/
