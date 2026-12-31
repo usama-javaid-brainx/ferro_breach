@@ -7,13 +7,13 @@
 //! Read `docs/learn/m1.md` first. Test one exercise with, for example:
 //! `cargo test -- --ignored exercise_1`
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 
 /// Exercise 1. Is the permission over?
 ///
 /// `expires` is the last day that is still allowed. So on that day the answer
 /// is `false`, and on the day after it is `true`.
-pub fn permission_has_ended(expires: NaiveDate, today: NaiveDate) -> bool {
+pub fn permission_has_ended(expires: Date, today: Date) -> bool {
     // TODO(you): compare the two dates, then delete the next two lines.
     let _ = (expires, today);
     true
@@ -42,7 +42,7 @@ pub fn is_secret_name(name: &str) -> bool {
 mod tests {
     use super::*;
 
-    fn day(text: &str) -> NaiveDate {
+    fn day(text: &str) -> Date {
         text.parse().unwrap()
     }
 

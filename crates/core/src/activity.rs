@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use chrono::{DateTime, SecondsFormat, Utc};
+use jiff::Timestamp;
 use rusqlite::{Connection, params};
 
 use crate::secret::safe_pair;
@@ -69,7 +69,7 @@ impl ActivityLog {
     /// Write one line. Details with a secret name are hidden before saving.
     pub fn record(
         &self,
-        now: DateTime<Utc>,
+        now: Timestamp,
         action: &str,
         target: &str,
         result: &str,
@@ -80,7 +80,7 @@ impl ActivityLog {
             "INSERT INTO activity (time, action, target, result, details)
              VALUES (?1, ?2, ?3, ?4, ?5)",
             params![
-                now.to_rfc3339_opts(SecondsFormat::Secs, true),
+                now.strftime("%Y-%m-%dT%H:%M:%SZ").to_string(),
                 action,
                 target,
                 result,
@@ -127,7 +127,7 @@ fn make_private_folder(folder: &Path) -> std::io::Result<()> {
 mod tests {
     use super::*;
 
-    fn noon() -> DateTime<Utc> {
+    fn noon() -> Timestamp {
         "2027-01-01T12:00:00Z".parse().unwrap()
     }
 

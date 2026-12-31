@@ -6,10 +6,10 @@ use std::error::Error;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use chrono::{Local, Utc};
 use clap::{Parser, Subcommand, ValueEnum};
 use ferrobreach_core::activity::ActivityLog;
 use ferrobreach_core::scope::{Level, Scope};
+use jiff::{Timestamp, ZonedDateTime};
 
 #[derive(Parser)]
 #[command(
@@ -94,11 +94,11 @@ fn main() -> ExitCode {
 fn check(cli: &Cli, target: &str, level: Level) -> Result<(), Box<dyn Error>> {
     let scope = Scope::load(&cli.scope)?;
     let log = ActivityLog::open(&cli.data)?;
-    let answer = scope.allow(target, level, Local::now().date_naive());
+    let answer = scope.allow(target, level, ZonedDateTime::now().date());
     let result = if answer.is_ok() { "allowed" } else { "refused" };
     let level_text = level.to_string();
     log.record(
-        Utc::now(),
+        Timestamp::now(),
         "scope check",
         target,
         result,

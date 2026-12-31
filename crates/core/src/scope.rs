@@ -14,7 +14,7 @@
 use std::fmt;
 use std::path::Path;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::Deserialize;
 
 use crate::exercises::{permission_has_ended, tidy_host};
@@ -50,7 +50,7 @@ pub enum Refused {
     #[error("{0}")]
     BadScope(String),
     #[error("permission ended on {0}")]
-    Ended(NaiveDate),
+    Ended(Date),
     #[error("{0} is not in your scope file, so I will not test it")]
     NotListed(String),
     #[error("{name} allows level \"{allowed}\", but this needs \"{wanted}\"")]
@@ -68,7 +68,7 @@ pub struct Scope {
     /// Who gave the permission.
     owner: String,
     /// The last day that testing is allowed.
-    expires: NaiveDate,
+    expires: Date,
     #[serde(default, rename = "target")]
     targets: Vec<Target>,
 }
@@ -147,14 +147,14 @@ impl Scope {
         &self.owner
     }
 
-    pub fn expires(&self) -> NaiveDate {
+    pub fn expires(&self) -> Date {
         self.expires
     }
 
     /// Tickets for a target, by its name in the scope file.
     ///
     /// A single host or account number from the file works too.
-    pub fn allow(&self, asked: &str, wanted: Level, today: NaiveDate) -> Result<Tickets, Refused> {
+    pub fn allow(&self, asked: &str, wanted: Level, today: Date) -> Result<Tickets, Refused> {
         if permission_has_ended(self.expires, today) {
             return Err(Refused::Ended(self.expires));
         }
@@ -299,7 +299,7 @@ mod tests {
         hosts = ["deep.example"]
     "#;
 
-    fn day(text: &str) -> NaiveDate {
+    fn day(text: &str) -> Date {
         text.parse().unwrap()
     }
 

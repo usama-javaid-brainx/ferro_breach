@@ -48,6 +48,10 @@ not.
 - The first log printed line breaks from a target name. A tricky name could
   have added a false line. All control characters are now removed.
 
+- We first used `chrono` for dates. `cargo audit` then warned that nobody
+  maintains it any more (RUSTSEC-2026-0543). A security tool should not start
+  on a library that gets no repairs, so we changed to `jiff`.
+
 **Try it yourself.** `cargo run -- init --lab`, then
 `cargo run -- check example.com`.
 

@@ -5,22 +5,23 @@ use std::fs::OpenOptions;
 use std::io::{self, BufRead, Write};
 use std::path::Path;
 
-use chrono::{Days, Local, NaiveDate};
 use ferrobreach_core::scope::Scope;
+use jiff::civil::Date;
+use jiff::{ToSpan, ZonedDateTime};
 
 struct Answers {
     owner: String,
     name: String,
     hosts: Vec<String>,
     accounts: Vec<String>,
-    expires: NaiveDate,
+    expires: Date,
 }
 
 pub fn run(path: &Path, lab: bool) -> Result<(), Box<dyn Error>> {
     if path.exists() {
         return Err(already_there(path).into());
     }
-    let today = Local::now().date_naive();
+    let today = ZonedDateTime::now().date();
     let answers = if lab {
         lab_answers(today)
     } else {
@@ -52,7 +53,7 @@ fn already_there(path: &Path) -> String {
     )
 }
 
-fn lab_answers(today: NaiveDate) -> Answers {
+fn lab_answers(today: Date) -> Answers {
     Answers {
         owner: "Me, for my own practice lab".to_string(),
         name: "my-lab".to_string(),
@@ -66,7 +67,7 @@ fn lab_answers(today: NaiveDate) -> Answers {
 fn ask(
     input: &mut impl BufRead,
     output: &mut impl Write,
-    today: NaiveDate,
+    today: Date,
 ) -> Result<Answers, Box<dyn Error>> {
     let mut question = |text: &str| -> Result<String, Box<dyn Error>> {
         write!(output, "{text} ")?;
@@ -105,8 +106,8 @@ fn ask(
     })
 }
 
-fn in_days(today: NaiveDate, days: u64) -> NaiveDate {
-    today.checked_add_days(Days::new(days)).unwrap_or(today)
+fn in_days(today: Date, days: i32) -> Date {
+    today.checked_add(days.days()).unwrap_or(today)
 }
 
 fn split(text: &str) -> Vec<String> {

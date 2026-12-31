@@ -6,9 +6,9 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
-chrono.workspace = true
 clap.workspace = true
 ferrobreach-core = { path = "../core" }
+jiff.workspace = true
 
 [dev-dependencies]
 tempfile = "3"
