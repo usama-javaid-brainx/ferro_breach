@@ -6,16 +6,16 @@ Ferrobreach finds weaknesses in web apps and AWS, shows how they join into one a
 
 It has two parts:
 
-- **The terminal tool** is free and needs no account. It scans from the user’s own computer, and the results stay there.
+- **The terminal tool** is free and needs no account. It scans from the user’s own computer, shows the findings in a visual screen inside the terminal, and keeps the results there.
 - **The online dashboard** is optional. A user with a paid account adds `--push-to-cloud` and an API key to send the findings to a website.
 
 **All 14 milestones**
 
 - **M1, Foundation:** the project setup, the safety gate that allows only permitted targets, and the practice lab.
 - **M2, Web app from outside:** checks for open ports, HTTPS, security headers, cookies, exposed files and DNS.
-- **M3, Fixes and reports (version 0.1):** a fix for every M2 problem, a new check after you fix it, and reports.
+- **M3, Fixes and reports (version 0.1):** a fix for every M2 problem, a new check after you fix it, a visual screen in the terminal, and reports.
 - **M4, Inside AWS:** 12 core AWS checks, each with its fix, using read-only access.
-- **M5, Attack paths:** joins web and AWS problems into one path and shows what to fix first.
+- **M5, Attack paths:** joins web and AWS problems into one path, draws it in the terminal and shows what to fix first.
 - **M6, API and push:** the Rust API, the PostgreSQL database, API keys and `--push-to-cloud`. It runs only on your computer.
 - **M7, React dashboard (version 0.5):** website sign-in, findings, attack path pictures, fixes and scan history. This is the first version for your portfolio.
 - **M8, Active app tests:** tests for login, access control, injection and server-side request forgery (SSRF). Off until you allow it. We also use them to attack our own API.
@@ -40,11 +40,11 @@ The "Milestones" section further down has the details: what gets built, what you
 
 - 31 December 2026: start M1, and learn as we build. Each milestone leaves small pieces for you to write.
 - 1 January 2027: results stay local by default, and pushing them online is the user’s choice. The dashboard uses React, a Rust API and PostgreSQL.
+- 1 January 2027: free users can see their findings visually inside the terminal tool, with `ferrobreach view`. No account or internet is needed. They also get the HTML report, and can run the dashboard themselves with Docker.
 
-**Open questions for you**
+**Open question for you**
 
 - [ ] **Is the hosted dashboard the only paid part?** This plan says yes.
-- [ ] **What do free users see?** This plan gives them the terminal and the HTML report, which includes the attack path pictures. They can also run the dashboard themselves with Docker. A dashboard inside the terminal tool is possible, but it is extra work. I would add it only if users ask.
 
 ## Breacher and protector
 
@@ -81,7 +81,7 @@ Prowler comes in two forms: a free open source version, and Prowler Cloud at [$9
 
 ### Where we match the basics
 
-Reports in HTML, JSON and SARIF, an optional push to an online dashboard, mute lists, scan history, code and Terraform scanning, scheduled scans, Slack alerts and compliance mapping. Ours will be smaller, but good enough for one developer or a small team.
+A free way to see findings without an account, reports in HTML, JSON and SARIF, an optional push to an online dashboard, mute lists, scan history, code and Terraform scanning, scheduled scans, Slack alerts and compliance mapping. Ours will be smaller, but good enough for one developer or a small team.
 
 ### Where Prowler stays ahead
 
@@ -94,12 +94,13 @@ Reports in HTML, JSON and SARIF, an optional push to an online dashboard, mute l
 | Watching changes live | [Paid feature](https://github.com/prowler-cloud/prowler/blob/master/docs/user-guide/tutorials/prowler-cloud-realtime.mdx) that reacts within minutes | Scheduled scans only |
 | Teams | Users, roles and single sign-on | One person per account. Teams after v1.0 |
 | Trust | Years of real use | New. Our public test results have to earn it |
+| Free local dashboard | [One command](https://github.com/prowler-cloud/prowler/blob/master/docs/user-guide/cli/tutorials/dashboard.mdx) opens a local website with charts and many filters | A terminal screen and an HTML report. Simpler, but no local website is left running |
 
 In M13 we run both tools on the same weak test account and publish the result, including where Prowler wins. That honesty will help you in an interview more than a claim to beat it everywhere.
 
 ## All features
 
-There are 46 features, listed with the milestone that builds them. Each one gets its own small page in `docs/features/`.
+There are 47 features, listed with the milestone that builds them. Each one gets its own small page in `docs/features/`.
 
 ### Safety and base
 
@@ -169,23 +170,24 @@ There are 46 features, listed with the milestone that builds them. Each one gets
 
 | # | Feature | What it does | Milestone |
 | --- | --- | --- | --- |
-| 35 | Reports | HTML that prints to PDF, plus JSON and SARIF. Attack path pictures join in M5 | M3 |
-| 36 | Accept a risk | Hides a finding with a reason and an end date | M6 |
-| 37 | Schedule and alerts | Repeats scans and sends only new problems to Slack or email | M12 |
-| 38 | Compliance view | Links findings to OWASP Top 10:2025 and CIS AWS | M12 |
-| 39 | Prowler import | Reads a Prowler result file and joins it with our web evidence | M13 |
+| 35 | Terminal viewer | `ferrobreach view` opens a visual screen in the terminal: bars for each severity, a findings list with filters, and the fix for the one you select. Attack paths join in M5 | M3, M5 |
+| 36 | Reports | HTML that opens in a browser and prints to PDF, plus JSON and SARIF. Attack path pictures join in M5 | M3 |
+| 37 | Accept a risk | Hides a finding with a reason and an end date | M6 |
+| 38 | Schedule and alerts | Repeats scans and sends only new problems to Slack or email | M12 |
+| 39 | Compliance view | Links findings to OWASP Top 10:2025 and CIS AWS | M12 |
+| 40 | Prowler import | Reads a Prowler result file and joins it with our web evidence | M13 |
 
 ### Online dashboard (optional)
 
 | # | Feature | What it does | Milestone |
 | --- | --- | --- | --- |
-| 40 | Push to cloud | Sends findings after a scan, only with `--push-to-cloud` and an API key. If it fails, the local scan is not affected | M6 |
-| 41 | Push preview | Shows exactly what would be sent, and sends nothing | M6 |
-| 42 | API keys | A key can only upload. You see it once, it has an end date, and you can cancel it at any time | M6 |
-| 43 | Website sign-in | Sign in with GitHub or Google. We never store a password | M7 |
-| 44 | Dashboard | Overview, findings, path picture, fix cards, history and comparison between two scans | M7 |
-| 45 | Your data | Download everything, or delete one scan or the whole account | M7 |
-| 46 | Paid plan | A simple on or off setting from M6. Real payments come last | M6, M14 |
+| 41 | Push to cloud | Sends findings after a scan, only with `--push-to-cloud` and an API key. If it fails, the local scan is not affected | M6 |
+| 42 | Push preview | Shows exactly what would be sent, and sends nothing | M6 |
+| 43 | API keys | A key can only upload. You see it once, it has an end date, and you can cancel it at any time | M6 |
+| 44 | Website sign-in | Sign in with GitHub or Google. We never store a password | M7 |
+| 45 | Dashboard | Overview, findings, path picture, fix cards, history and comparison between two scans | M7 |
+| 46 | Your data | Download everything, or delete one scan or the whole account | M7 |
+| 47 | Paid plan | A simple on or off setting from M6. Real payments come last | M6, M14 |
 
 Left for later: other clouds, teams with several users, live monitoring, an AI assistant and a plugin system for other people’s checks.
 
@@ -206,7 +208,7 @@ ON THE USER'S COMPUTER: free, no account
         |
   Core                 findings, attack paths and fixes
         |
-  Fix output   |   Storage (one SQLite file)   |   Reports
+  Fix output   |   Storage (one SQLite file)   |   Viewer and reports
         |
         |  --push-to-cloud: findings only, with an API key
         v
@@ -235,6 +237,7 @@ Only guided changes (M11) can write to AWS. The website can never start a scan, 
 | Local storage | SQLite through `rusqlite` | One file on your computer, no server |
 | HTML report | `askama`, with pictures drawn as SVG | One file that opens in any browser, also offline |
 | Terraform reading | `hcl-rs` | Reads and changes Terraform files |
+| Terminal viewer | ratatui | The well-known Rust library for screens in a terminal. Part of the same program, so there is nothing else to install |
 
 **Online dashboard**
 
@@ -256,7 +259,7 @@ Only guided changes (M11) can write to AWS. The website can never start a scan, 
 | Website tests | Vitest and Playwright | Small parts, and full visits in a browser |
 | Screenshots | Playwright | Takes the guide’s pictures automatically. Only used for the docs, never shipped |
 
-I compiled the main Rust libraries together in empty test projects: the terminal tool’s on 31 December 2026 and the API’s on 1 January 2027. Both work, on Linux with Rust 1.100. I have not tried the React side yet. The API test had one warning: a library we use for it still depends on `chrono`. We check that again in M7.
+I compiled the main Rust libraries together in empty test projects: the terminal tool’s on 31 December 2026 and the API’s and the terminal viewer’s on 1 January 2027. All three work, on Linux with Rust 1.100. I have not tried the React side yet. The API test had one warning: a library we use for it still depends on `chrono`. We check that again in M7.
 
 **Why moto?** LocalStack, the well-known pretend AWS, [now needs an account](https://codenote.net/en/posts/localstack-archived-oss-alternatives-comparison/). moto is free, and the first PathProof code already passed its tests on it.
 
@@ -307,6 +310,7 @@ ferrobreach init                          create scope.toml with questions
 ferrobreach check my-lab                  ask the scope gate, test nothing
 ferrobreach log                           show what the tool did
 ferrobreach scan my-lab                   run all allowed checks, results stay local
+ferrobreach view                          see the findings in a visual screen
 ferrobreach paths                         show the attack paths
 ferrobreach fix FB-012                    show the fix for one finding
 ferrobreach verify FB-012                 check again after the fix
@@ -318,6 +322,30 @@ ferrobreach scan my-lab --push-to-cloud   scan, then send the findings
 ferrobreach push --preview                show what would be sent, send nothing
 ferrobreach push                          send the last scan
 ```
+
+### What `ferrobreach view` looks like
+
+This is a sketch with made-up findings. The real screen also has colours.
+
+```text
+ Ferrobreach   my-lab   scan of 1 January 2027            8 findings
+----------------------------------------------------------------------
+ Critical  ###         1     Filter: [all]  web  aws  code
+ High      #########   3     Search: _
+ Medium    ######      2
+ Low       ######      2
+----------------------------------------------------------------------
+ > FB-001  Critical  Redis answers without a password
+   FB-002  High      The .env file is public
+   FB-003  High      Login cookie has no Secure setting
+----------------------------------------------------------------------
+ FB-001  Why: anyone on the network can read and change the data.
+         Fix: set a password, and listen only on 127.0.0.1.
+----------------------------------------------------------------------
+ Up/Down: choose   Enter: full fix   p: attack paths   q: quit
+```
+
+It reads the last saved scan, so it also works offline. Each severity is written as a word, not only shown as a colour. If the output goes to a file or a build server, `scan` prints a plain list instead.
 
 ## Milestones
 
@@ -337,9 +365,9 @@ Each milestone ends with something you can run. I stop after each one, and the n
 
 ### M3. Protector: fixes and reports (branch `m3`), version 0.1
 
-- **Build:** fix cards for every M2 check, `fix`, `verify`, and reports in HTML, JSON and SARIF.
+- **Build:** fix cards for every M2 check, the first version of the terminal viewer (severity bars, findings, filters and fixes), `fix`, `verify`, and reports in HTML, JSON and SARIF.
 - **You learn:** traits, templates, and how to explain a risk to someone who is not technical.
-- **Done when:** you repair one lab weakness using only the fix card, and `verify` shows before and after.
+- **Done when:** you find one lab weakness in the viewer, repair it using only its fix card, and `verify` shows before and after.
 
 ### M4. Breacher: inside AWS (branch `m4`)
 
@@ -349,7 +377,7 @@ Each milestone ends with something you can run. I stop after each one, and the n
 
 ### M5. Attack paths (branch `m5`)
 
-- **Build:** the graph that joins web and AWS facts, proven or possible labels, fix this first, and what if. The first three paths are web app to cloud keys, leaked file to account, and open database.
+- **Build:** the graph that joins web and AWS facts, proven or possible labels, fix this first, what if, and the path screen in the terminal viewer. The first three paths are web app to cloud keys, leaked file to account, and open database.
 - **You learn:** graphs, threat modelling and how real breaches happen.
 - **Done when:** one suggested fix makes a path disappear in the lab, and what if predicted it.
 
@@ -487,6 +515,7 @@ A database of other people’s weaknesses is exactly what an attacker wants. So 
 - Formatting, code warnings, all tests and known weak packages are checked on every milestone.
 - Ferrobreach attacks its own API and dashboard from M8, and scans its own code from M10.
 - For every API address, one test signs in as another account and must be refused.
+- The terminal viewer removes hidden control characters from scanned text, so a hostile site can’t play tricks on your terminal.
 
 ### Main risks
 

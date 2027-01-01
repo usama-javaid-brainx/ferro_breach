@@ -85,6 +85,9 @@ part is built yet.
 3. The website will use React, with an API in Rust and a PostgreSQL database.
 4. The old M6 became M6 (API and push) and M7 (the website). The later
    milestones moved up by one, and M14 puts everything online.
+5. Free users can also see their findings as a visual screen inside the
+   terminal, with `ferrobreach view`. The first version comes in M3, and attack
+   paths join in M5.
 
 **Why this way.** The API in Rust can share code with the terminal tool. Nest
 would need the same rules written twice. We chose PostgreSQL and not MongoDB
@@ -94,8 +97,8 @@ to keep one customer's data away from another.
 **What went wrong.** The first plan had a dashboard only on your own computer,
 made without React. That did not fit the product we want.
 
-**Try it yourself.** Read [PLAN.md](PLAN.md), and answer the two open questions
-near the top.
+**Try it yourself.** Read [PLAN.md](PLAN.md), and answer the open question near
+the top.
 
 ## Step 5. Your three functions (waiting)
 
