@@ -2,38 +2,39 @@
 
 1 January 2027
 
-Ferrobreach finds weaknesses in web apps and AWS, shows how they join into one attack, and gives the exact fix for each one. Its first job is to help keep your own app and cloud safe. It is built in 14 milestones, and each one starts only after your go-ahead.
+Ferrobreach finds weaknesses in web apps and AWS, shows how they join into one attack, and gives the exact fix for each one. Its first job is to help keep your own app and cloud safe.
 
-It has two parts:
+We build it in two separate parts, one after the other. Each part has its own milestones:
 
-- **The terminal tool** is free and needs no account. It scans from the user’s own computer, shows the findings in a visual screen inside the terminal, and keeps the results there.
-- **The online dashboard** is optional. A user with a paid account adds `--push-to-cloud` and an API key to send the findings to a website.
+- **Part 1, the terminal tool (11 milestones):** it scans from the user’s own computer, shows the findings in a visual screen inside the terminal and in an HTML page, and keeps the results there. It is free and needs no account.
+- **Part 2, the web dashboard (6 milestones):** it is optional. A user with a paid account adds an API key, and the terminal tool then syncs its findings and statistics to a website.
 
-**All 14 milestones**
+Part 2 starts only when the terminal tool is finished, fully tested and approved by you.
 
-*Stage A: make your own app and cloud safe*
+**Part 1: terminal tool milestones**
 
-- **M1, Foundation:** the project setup, the safety gate that allows only permitted targets, and the practice lab.
-- **M2, Web app from outside:** checks for open ports, HTTPS, security headers, cookies, exposed files and DNS. It ends with a first careful look at your own website.
-- **M3, Fixes and reports (version 0.1):** a fix for every M2 problem, a new check after you fix it, a visual screen in the terminal, and an easy HTML results page for the browser.
-- **M4, Inside AWS:** 15 core AWS checks, each with its fix, and a list of everything you have open to the internet. It ends with a read-only scan of your own AWS account.
-- **M5, Attack paths:** joins web and AWS problems into one path, draws it in the terminal and shows what to fix first.
-- **M6, Code checks:** finds leaked secrets, weak packages, and Terraform and Docker problems, and can stop an unsafe pull request.
-- **M7, Watch and alert:** scheduled scans and alerts for new problems, because a safe system can become unsafe tomorrow.
-- **M8, Active app tests:** tests for login, access control, injection and server-side request forgery (SSRF). Off until you allow it, and run on a copy of your app first.
-- **M9, AWS in depth (version 0.5):** about 45 more checks, all regions, and how an attacker gains more permissions.
+- **Terminal M1, Foundation:** the project setup, the safety gate that allows only permitted targets, and the practice lab.
+- **Terminal M2, Web app from outside:** checks for open ports, HTTPS, security headers, cookies, exposed files and DNS. It ends with a first careful look at your own website.
+- **Terminal M3, Fixes and reports (version 0.1):** a fix for every M2 problem, a new check after you fix it, a visual screen in the terminal, and an easy HTML results page for the browser.
+- **Terminal M4, Inside AWS:** 15 core AWS checks, each with its fix, and a list of everything you have open to the internet. It ends with a read-only scan of your own AWS account.
+- **Terminal M5, Attack paths:** joins web and AWS problems into one path, draws it in the terminal and shows what to fix first.
+- **Terminal M6, Code checks:** finds leaked secrets, weak packages, and Terraform and Docker problems, and can stop an unsafe pull request.
+- **Terminal M7, Watch and alert:** scheduled scans and alerts for new problems, because a safe system can become unsafe tomorrow.
+- **Terminal M8, Active app tests:** tests for login, access control, injection and server-side request forgery (SSRF). Off until you allow it, and run on a copy of your app first.
+- **Terminal M9, AWS in depth (version 0.5):** about 45 more checks, all regions, and how an attacker gains more permissions.
+- **Terminal M10, Guided fixes:** makes safe AWS changes one at a time, only after your yes, with undo.
+- **Terminal M11, Test everything and release (version 1.0):** a full test of the whole tool, Prowler import, a public comparison, signed Mac and Linux downloads, and the finished usage guide.
 
-*Stage B: make it a product for other people*
+**Part 2: web dashboard milestones**
 
-- **M10, API and push:** the Rust API, the PostgreSQL database, API keys and `--push-to-cloud`. It runs only on your computer.
-- **M11, React dashboard (version 0.8):** website sign-in, findings, attack path pictures, fixes and scan history. This is the version for your portfolio.
-- **M12, Guided fixes:** makes safe AWS changes one at a time, only after your yes, with undo.
-- **M13, Tool release (version 1.0):** Prowler import, a public comparison, signed Mac and Linux downloads, and the finished usage guide.
-- **M14, Go online:** hosting, a security test, paid plans and payments for the dashboard.
+- **Web M1, API and database:** the Rust API and the PostgreSQL database, with accounts, API keys and safe storage for findings.
+- **Web M2, Sync from the terminal:** `--push-to-cloud` with an API key, and a preview of what will be sent.
+- **Web M3, React website and sign-in:** login with GitHub or Google, and a page to create and cancel API keys.
+- **Web M4, Dashboard (version 0.5):** statistics, findings, attack path pictures, fixes and scan history. This is the version for your portfolio.
+- **Web M5, Test everything:** a full test and a security test of the API, the website and the sync.
+- **Web M6, Go online (version 1.0):** hosting, backups, paid plans and payments.
 
-M1 to M5 keep their numbers. After the security review on 1 January 2027, code checks and alerts moved forward to M6 and M7, and the API and dashboard moved back to M10 and M11.
-
-The "Milestones" section further down has the details: what gets built, what you learn, and when each one is done.
+**How to read the names:** “M4” alone always means Terminal M4. A web milestone is always written in full, such as “Web M4”. Further down, each milestone has its details: what gets built, what you learn, and when it is done.
 
 **How I read your message**
 
@@ -48,6 +49,7 @@ The "Milestones" section further down has the details: what gets built, what you
 - 1 January 2027: free users can see their findings visually inside the terminal tool, with `ferrobreach view`. No account or internet is needed. They also get a real HTML page in the browser, which is the easiest one to read. Both must be easy to understand for someone without a security background. They can also run the dashboard themselves with Docker.
 - 1 January 2027: the main goal is that your own app and cloud are safe. Claude decides the features and the technology, and works to the standard of a senior security engineer. You still approve every new milestone, every scan of a real system and every change to AWS.
 - 1 January 2027: only the hosted dashboard is paid. All checks and fixes stay free.
+- 1 January 2027: two separate parts with their own milestones. First the whole terminal tool, built and tested. Then the web dashboard.
 
 **Open question for you**
 
@@ -109,9 +111,9 @@ A clean report means “we found none of the problems we know how to look for”
 
 | Change | Why |
 | --- | --- |
-| Code checks moved from M10 to M6 | Leaked keys and old packages are common ways in, so they come before a dashboard |
-| Watching and alerts moved from M12 to M7 | One scan is a photo. Protection needs to be repeated |
-| The API and dashboard moved to M10 and M11 | They help you sell the tool. They do not make your own systems safer |
+| Code checks moved up to M6 | Leaked keys and old packages are common ways in, so they come before a dashboard |
+| Watching and alerts moved up to M7 | One scan is a photo. Protection needs to be repeated |
+| The API and dashboard moved behind the checks, and are now Part 2 | They help you sell the tool. They do not make your own systems safer |
 | Real scans start in M2 and M4 | In the old plan, your own AWS account waited until M9 |
 | M4 also checks GuardDuty, backups and public databases | Finding doors is not enough. You must also notice and recover |
 | Every report says what was **not** checked | False confidence is one of the biggest dangers of a scanner |
@@ -133,7 +135,7 @@ Every weakness goes through the same four steps. The first two are the breacher,
 
 ## Ferrobreach against Prowler
 
-Ferrobreach can be better at joining web and cloud evidence, explaining, safe fixing and simple setup. It can’t beat Prowler in every aspect. Prowler has [662 AWS checks and more than 20 providers](https://github.com/prowler-cloud/prowler), built by a company and a large community. My answer to that gap is M13: Ferrobreach imports Prowler’s results, so you get its wide coverage plus our joining and fixes.
+Ferrobreach can be better at joining web and cloud evidence, explaining, safe fixing and simple setup. It can’t beat Prowler in every aspect. Prowler has [662 AWS checks and more than 20 providers](https://github.com/prowler-cloud/prowler), built by a company and a large community. My answer to that gap is M11: Ferrobreach imports Prowler’s results, so you get its wide coverage plus our joining and fixes.
 
 Prowler comes in two forms: a free open source version, and Prowler Cloud at [$99 per cloud account per month](https://prowler.com/pricing). Several of its best features are only in the paid one. Its terminal tool also works without an account, and pushing results online also needs a paid plan. So that part of our design is equal to Prowler, not better.
 
@@ -144,11 +146,11 @@ Prowler comes in two forms: a free open source version, and Prowler Cloud at [$9
 | Web app testing | Checks cloud settings. I found no web app scanner in its documentation | Tests the running app: TLS, headers, cookies, exposed files, then login, access control and injection | M2, M8 |
 | Proof from outside | Free: looks up your addresses in [Shodan](https://github.com/prowler-cloud/prowler/blob/master/docs/user-guide/cli/tutorials/pentesting.mdx). Paid: Censys validation | Connects to your own server itself and records what answered. Free | M2, M5 |
 | Attack paths | Free: [AWS graph](https://github.com/prowler-cloud/prowler/blob/master/docs/user-guide/tutorials/prowler-app-attack-paths.mdx) where you choose a query. Paid: [ready-made issues with a verdict](https://github.com/prowler-cloud/prowler/blob/master/docs/user-guide/tutorials/prowler-app-issues.mdx) | Paths appear without writing a query and start in the web app. Each one names the single fix that breaks most paths. Free in the terminal | M5 |
-| Fixes | Free: advice, plus [fixers for some checks](https://github.com/prowler-cloud/prowler/blob/master/docs/user-guide/cli/tutorials/fixer.mdx) that change the account. Paid: guided and automatic fixes, with undo for some | Every check has a fix, a warning about what may break, an undo step and a new check. For cloud and app code. Free | M3, M12 |
+| Fixes | Free: advice, plus [fixers for some checks](https://github.com/prowler-cloud/prowler/blob/master/docs/user-guide/cli/tutorials/fixer.mdx) that change the account. Paid: guided and automatic fixes, with undo for some | Every check has a fix, a warning about what may break, an undo step and a new check. For cloud and app code. Free | M3, M10 |
 | Permission to test | Scans whatever account its credentials can open | Refuses any target that is not in your scope file, enforced by the Rust compiler | M1 |
-| AWS access | Its web app connects to your AWS account and scans from Prowler’s servers. Its terminal tool scans locally | The website never gets AWS access. Scans always run on the user’s computer | M10 |
-| Seeing what is sent | [Pushes the full scan file](https://github.com/prowler-cloud/prowler/blob/master/docs/user-guide/tutorials/prowler-import-findings.mdx) after a scan | Shows exactly what would be sent, before the first push and whenever you ask | M10 |
-| Setup | The terminal tool is one Python package. The [self-hosted dashboard](https://github.com/prowler-cloud/prowler/blob/master/docs/getting-started/products/prowler-app.mdx) needs PostgreSQL, Valkey, Neo4j and four components | The terminal tool is one file. The self-hosted dashboard needs only PostgreSQL, the API and the website | M11, M13 |
+| AWS access | Its web app connects to your AWS account and scans from Prowler’s servers. Its terminal tool scans locally | The website never gets AWS access. Scans always run on the user’s computer | Web M1 |
+| Seeing what is sent | [Pushes the full scan file](https://github.com/prowler-cloud/prowler/blob/master/docs/user-guide/tutorials/prowler-import-findings.mdx) after a scan | Shows exactly what would be sent, before the first push and whenever you ask | Web M2 |
+| Setup | The terminal tool is one Python package. The [self-hosted dashboard](https://github.com/prowler-cloud/prowler/blob/master/docs/getting-started/products/prowler-app.mdx) needs PostgreSQL, Valkey, Neo4j and four components | The terminal tool is one file. The self-hosted dashboard needs only PostgreSQL, the API and the website | M11, Web M4 |
 | Plain language | Written for security teams | Written for a developer with no security background | All |
 
 ### Where we match the basics
@@ -168,7 +170,7 @@ A free way to see findings without an account, reports in HTML, JSON and SARIF, 
 | Trust | Years of real use | New. Our public test results have to earn it |
 | Free local dashboard | [One command](https://github.com/prowler-cloud/prowler/blob/master/docs/user-guide/cli/tutorials/dashboard.mdx) opens a local website with charts and many filters | A terminal screen and an HTML report. Simpler, but no local website is left running |
 
-In M13 we run both tools on the same weak test account and publish the result, including where Prowler wins. That honesty will help you in an interview more than a claim to beat it everywhere.
+In M11 we run both tools on the same weak test account and publish the result, including where Prowler wins. That honesty will help you in an interview more than a claim to beat it everywhere.
 
 ## All features
 
@@ -235,8 +237,8 @@ There are 53 features, listed with the milestone that builds them. Each one gets
 | 30 | Fix cards | Why it matters, exact fix, what may break, how to undo, how to check | M3 |
 | 31 | Fixes for your technology | Versions for Nginx, Apache, Node, Django, Rails, Laravel, AWS commands and Terraform | M3, M4 |
 | 32 | Verify | Runs one check again and records before and after | M3 |
-| 33 | Fix as code | Writes a Terraform or config change as a patch for you to review | M12 |
-| 34 | Guided apply | Makes one AWS change after you type yes, saves the old value and can undo it. Only from the terminal, never from the website | M12 |
+| 33 | Fix as code | Writes a Terraform or config change as a patch for you to review | M10 |
+| 34 | Guided apply | Makes one AWS change after you type yes, saves the old value and can undo it. Only from the terminal, never from the website | M10 |
 
 ### Results on your computer (free)
 
@@ -247,19 +249,19 @@ There are 53 features, listed with the milestone that builds them. Each one gets
 | 37 | Accept a risk | Hides a finding with a reason and an end date | M7 |
 | 38 | Schedule and alerts | Repeats scans and sends only new problems to Slack or email | M7 |
 | 39 | Compliance view | Links findings to OWASP Top 10:2025 and CIS AWS | M7 |
-| 40 | Prowler import | Reads a Prowler result file and joins it with our web evidence | M13 |
+| 40 | Prowler import | Reads a Prowler result file and joins it with our web evidence | M11 |
 
-### Online dashboard (optional)
+### Web dashboard (Part 2, optional)
 
 | # | Feature | What it does | Milestone |
 | --- | --- | --- | --- |
-| 41 | Push to cloud | Sends findings after a scan, only with `--push-to-cloud` and an API key. If it fails, the local scan is not affected | M10 |
-| 42 | Push preview | Shows exactly what would be sent, and sends nothing | M10 |
-| 43 | API keys | A key can only upload. You see it once, it has an end date, and you can cancel it at any time | M10 |
-| 44 | Website sign-in | Sign in with GitHub or Google. We never store a password | M11 |
-| 45 | Dashboard | Overview, findings, path picture, fix cards, history and comparison between two scans | M11 |
-| 46 | Your data | Download everything, or delete one scan or the whole account | M11 |
-| 47 | Paid plan | A simple on or off setting from M10. Real payments come last | M10, M14 |
+| 41 | Push to cloud | Syncs findings and statistics after a scan, only with `--push-to-cloud` and an API key. If it fails, the local scan is not affected | Web M2 |
+| 42 | Push preview | Shows exactly what would be sent, and sends nothing | Web M2 |
+| 43 | API keys | A key can only upload. You see it once, it has an end date, and you can cancel it at any time | Web M1, Web M3 |
+| 44 | Website sign-in | Sign in with GitHub or Google. We never store a password | Web M3 |
+| 45 | Dashboard | Statistics over time, findings, path picture, fix cards, history and comparison between two scans | Web M4 |
+| 46 | Your data | Download everything, or delete one scan or the whole account | Web M4 |
+| 47 | Paid plan | A simple on or off setting from Web M1. Real payments come last | Web M1, Web M6 |
 
 ### Added by the security review
 
@@ -270,7 +272,7 @@ There are 53 features, listed with the milestone that builds them. Each one gets
 | 50 | What you own | Lists everything in your AWS account that the internet can reach, and marks what was never scanned. You decide what joins `scope.toml` | M4 |
 | 51 | Fix first what attackers use | Moves a weak package to the top when it is on the public [CISA list](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) of weaknesses used in real attacks | M6 |
 | 52 | Proof of ownership | Before active tests, you place a small code on your site or in DNS. Without it, the tool refuses | M8 |
-| 53 | Signed downloads | Lets a user check that a download really comes from us, with a list of every library inside | M13 |
+| 53 | Signed downloads | Lets a user check that a download really comes from us, with a list of every library inside | M11 |
 
 Left for later: other clouds, teams with several users, live monitoring, an AI assistant and a plugin system for other people’s checks.
 
@@ -281,7 +283,7 @@ The terminal tool and the API are written in Rust, so they share the same code f
 **Scans stay local, and only a push goes online:**
 
 ```text
-ON THE USER'S COMPUTER: free, no account
+PART 1, TERMINAL TOOL: on the user's computer, free, no account
 
   Terminal tool        you type: ferrobreach scan my-lab
         |
@@ -295,12 +297,12 @@ ON THE USER'S COMPUTER: free, no account
         |
         |  --push-to-cloud: findings only, with an API key
         v
-ONLINE: optional, paid account
+PART 2, WEB DASHBOARD: online, optional, paid account
 
   React dashboard  -->  Rust API  -->  PostgreSQL
 ```
 
-Only guided changes (M12) can write to AWS. The website can never start a scan, reach AWS or send a command back to the terminal tool.
+Only guided changes (Terminal M10) can write to AWS. The website can never start a scan, reach AWS or send a command back to the terminal tool.
 
 ### What we use and why
 
@@ -342,7 +344,7 @@ Only guided changes (M12) can write to AWS. The website can never start a scan, 
 | Website tests | Vitest and Playwright | Small parts, and full visits in a browser |
 | Screenshots | Playwright | Takes the guide’s pictures automatically. Only used for the docs, never shipped |
 
-I compiled the main Rust libraries together in empty test projects: the terminal tool’s on 31 December 2026 and the API’s and the terminal viewer’s on 1 January 2027. All three work, on Linux with Rust 1.100. I have not tried the React side yet. The API test had one warning: a library we use for it still depends on `chrono`. We check that again in M11.
+I compiled the main Rust libraries together in empty test projects: the terminal tool’s on 31 December 2026 and the API’s and the terminal viewer’s on 1 January 2027. All three work, on Linux with Rust 1.100. I have not tried the React side yet. The API test had one warning: a library we use for it still depends on `chrono`. We check that again in Web M3.
 
 **Why moto?** LocalStack, the well-known pretend AWS, [now needs an account](https://codenote.net/en/posts/localstack-archived-oss-alternatives-comparison/). moto is free, and the first PathProof code already passed its tests on it.
 
@@ -377,8 +379,8 @@ cyber_security/
     aws/               AWS checks
     code/              code and Terraform checks
     app/               the terminal tool, reports and push
-    api/               the online API (from M10)
-  dashboard/           the React website (from M11)
+    api/               the online API (from Web M1)
+  dashboard/           the React website (from Web M3)
   checks/              one text file per check: title, risk, fix, undo
   lab/                 practice apps and the pretend AWS account
   docs/                feature pages, build journal, usage guide,
@@ -401,7 +403,7 @@ ferrobreach verify FB-012                 check again after the fix
 ferrobreach accept FB-012                 accept a risk, with a reason and an end date
 ferrobreach report --open                 make the HTML page and open it in the browser
 
-Optional, with a paid account:
+Added in Web M2, optional, with a paid account:
 ferrobreach scan my-lab --push-to-cloud   scan, then send the findings
 ferrobreach push --preview                show what would be sent, send nothing
 ferrobreach push                          send the last scan
@@ -456,82 +458,70 @@ Rules for both:
 - The same names, order and colours in the terminal, in the HTML page and later in the React dashboard.
 - The HTML page works on a phone, with the keyboard only, and in light and dark mode.
 
-## Milestones
+## Part 1: terminal tool milestones
 
-Each milestone ends with something you can run. I stop after each one, and the next starts only when you say so. I have not put dates here, because the pace depends on your hours and on the way of working you choose.
+Each milestone ends with something you can run. I stop after each one, and the next starts only when you say so. I have not put dates here, because the pace depends on your hours.
 
-### M1. Foundation and safety gate (branch `m1`)
+### Terminal M1. Foundation and safety gate (branch `m1`)
 
 - **Build:** the project folders, `ferrobreach init`, the scope gate, test levels, speed limit, secret hiding, activity log, storage and the practice lab.
 - **You learn:** structs, private fields, `Result`, and why written permission comes first.
 - **Done when:** `my-lab` is allowed, `example.com` is refused, and code that skips the gate does not compile.
 
-### M2. Breacher: the app from outside (branch `m2`)
+### Terminal M2. Breacher: the app from outside (branch `m2`)
 
 - **Build:** ports, HTTPS and certificates, security headers and CORS, cookies, exposed files, and DNS. Every address is checked against the scope file again after a redirect or a DNS change, and every result can also be “not checked”.
 - **You learn:** async Rust, how HTTPS and cookies work, and how to avoid false alarms.
 - **Done when:** it finds every planted weakness in the lab and reports nothing on the repaired copy, and we know which problems ZAP finds on the lab that we miss.
 - **For your real app:** with your yes, a first look at your own website.
 
-### M3. Protector: fixes and reports (branch `m3`), version 0.1
+### Terminal M3. Protector: fixes and reports (branch `m3`), version 0.1
 
 - **Build:** fix cards for every M2 check, the first version of the terminal viewer (severity bars, findings, filters and fixes), the HTML results page, `fix`, `verify`, and reports in JSON and SARIF.
 - **You learn:** traits, templates, and how to explain a risk to someone who is not technical.
 - **Done when:** someone without a security background opens the HTML page and can say what the worst problem is and how to fix it. You also repair one lab weakness using only its fix card, and `verify` shows before and after.
 
-### M4. Breacher: inside AWS (branch `m4`)
+### Terminal M4. Breacher: inside AWS (branch `m4`)
 
 - **Build:** 15 core AWS checks with their fixes as AWS commands and Terraform, the list of what the internet can reach, and a ready-made read-only AWS policy. The policy can read settings, but not the files in S3 or the values of secrets.
 - **You learn:** IAM, security groups, IMDSv2, and testing against a pretend AWS account.
 - **Done when:** every check has one weak test and one safe test, all passing on moto, and a scan of an empty AWS account of yours agrees with Prowler on the same checks.
 - **For your real cloud:** with your yes, a first read-only scan of your own AWS account.
 
-### M5. Attack paths (branch `m5`)
+### Terminal M5. Attack paths (branch `m5`)
 
 - **Build:** the graph that joins web and AWS facts, proven or possible labels, fix this first, what if, and the path screen in the terminal viewer. The first three paths are web app to cloud keys, leaked file to account, and open database.
 - **You learn:** graphs, threat modelling and how real breaches happen.
 - **Done when:** one suggested fix makes a path disappear in the lab, and what if predicted it.
 
-### M6. Code and pull requests (branch `m6`)
+### Terminal M6. Code and pull requests (branch `m6`)
 
 - **Build:** secrets in code and Git history, weak packages with the ones used in real attacks first, Terraform and Docker checks, and the GitHub Action.
 - **You learn:** supply chain security and stopping problems before release.
 - **Done when:** a pull request with a planted key is stopped, a clean one passes, and we have compared the results with osv-scanner and a known secret scanner.
 - **For your real app:** with your yes, a scan of your own code. Your code never leaves your computer.
 
-### M7. Watch, alert and compliance (branch `m7`)
+### Terminal M7. Watch, alert and compliance (branch `m7`)
 
 - **Build:** scheduled scans, alerts for new problems only, a warning when a scan did not run, accepted risks with an end date, and the OWASP and CIS views.
 - **You learn:** monitoring, and how companies use security standards.
 - **Done when:** a new weakness sends one alert, the next scan does not send it again, and a missed scan is also reported.
 - **For your real systems:** regular scans of your website, AWS account and code.
 
-### M8. Breacher: active app tests (branch `m8`)
+### Terminal M8. Breacher: active app tests (branch `m8`)
 
 - **Build:** proof of ownership, the page finder with login, access control, injection, SSRF and login protection tests, with fixes in code for common frameworks.
 - **You learn:** the most important parts of the OWASP Top 10, by building the test for each.
 - **Done when:** it finds planted flaws in the lab, and refuses a target without permission for active tests or without proof of ownership.
 - **For your real app:** first on a copy of your app with test data. On the live app only after a backup and your yes.
 
-### M9. AWS in depth (branch `m9`), version 0.5
+### Terminal M9. AWS in depth (branch `m9`), version 0.5
 
 - **Build:** about 45 more AWS checks, permission escalation, all regions, and more attack paths that use them.
 - **You learn:** how AWS permissions combine and how attackers climb from a small role.
 - **Done when:** all tests pass on moto, and a full read-only scan of your own account works and is compared with Prowler.
 
-### M10. API and push (branch `m10`)
-
-- **Build:** the Rust API, the PostgreSQL database, API keys, the paid plan as a simple on or off setting, `--push-to-cloud` and the push preview. Until M11, a small command creates the accounts and keys.
-- **You learn:** designing an API, databases, and keeping one customer’s data away from another.
-- **Done when:** a lab scan arrives in the database, a cancelled key and an unpaid account are refused, one account can’t read another’s findings, a scan works the same with the API switched off, and our own M8 tests find nothing serious in the API.
-
-### M11. React dashboard (branch `m11`), version 0.8
-
-- **Build:** sign-in with GitHub or Google, a page to create and cancel keys, overview, findings with filters, the path picture, fix cards, scan history, comparison, and download or delete your data. It still runs only on your computer.
-- **You learn:** React with TypeScript, safe sign-in, and defending a website against attacks such as cross-site scripting.
-- **Done when:** a friend who is not technical can say what the worst problem is and how to fix it, and our own M8 tests find nothing serious in the website. This is the version to put in your portfolio, with pictures or a video.
-
-### M12. Protector: guided changes (branch `m12`)
+### Terminal M10. Protector: guided changes (branch `m10`)
 
 - **Build:** fixes written as patches, then guided apply for a short list of safe AWS changes, each with a preview, a saved old value and undo.
 - **You learn:** safe automation and least privilege, because writing uses a separate AWS role.
@@ -539,30 +529,82 @@ Each milestone ends with something you can run. I stop after each one, and the n
 
 This comes late on purpose. A tool that can change AWS is also a tool that can break it. Until then, you get the exact command or Terraform line and run it yourself.
 
-### M13. Prowler import and tool release (branch `m13`), version 1.0
+### Terminal M11. Test everything and release (branch `m11`), version 1.0
 
 - **Build:** Prowler import, the public comparison, signed downloads for Mac and Linux, a page for reporting a security problem in Ferrobreach, and the finished usage guide.
-- **You learn:** releasing software that strangers can trust.
-- **Done when:** someone who has never seen the tool installs it, checks the signature and completes a first scan using only the guide.
+- **You learn:** testing a whole product, and releasing software that strangers can trust.
+- **Done when:** the full test below passes, someone who has never seen the tool completes a first scan using only the guide, and you approve it.
 
-### M14. Go online (branch `m14`)
+The full test of the terminal tool:
 
-- **Build:** hosting, backups, monitoring, paid plans through a payment company, a privacy policy and terms. We never see or store a card number.
+1. Every check finds its weak example and stays quiet on the safe one.
+2. Every command works on a clean Mac and a clean Linux computer.
+3. Scans of your own website, AWS account and code work from start to end, each with your yes.
+4. Every fix is applied in the lab, checked again and undone.
+5. Broken, huge and hostile answers don’t crash the tool or trick it.
+6. No serious problem is open in our own code, and a second person has looked at the scope gate and the AWS permissions.
+
+**The gate between the two parts:** no web work starts before this test has passed.
+
+## Part 2: web dashboard milestones
+
+This part starts after Terminal M11. The same rules apply: one milestone at a time, and each one waits for your go-ahead. Everything runs only on your computer until Web M6.
+
+### Web M1. API and database (branch `web-m1`)
+
+- **Build:** the Rust API, the PostgreSQL database, accounts, API keys, the paid plan as a simple on or off setting, and a safe way to receive findings. Until Web M3, a small command creates the accounts and keys.
+- **You learn:** designing an API, databases, and keeping one customer’s data away from another.
+- **Done when:** a test upload is stored, a wrong key, a cancelled key and an unpaid account are refused, and one account can’t read another’s findings.
+
+### Web M2. Sync from the terminal (branch `web-m2`)
+
+- **Build:** `--push-to-cloud`, `push`, the preview, hiding of secrets before sending, and trying again after a failure. This becomes version 1.1 of the terminal tool.
+- **You learn:** how two programs talk safely, and how to handle a bad connection.
+- **Done when:** a lab scan arrives in the database exactly as the preview showed it, sending it twice does not store it twice, and a scan works the same with the API switched off.
+
+### Web M3. React website and sign-in (branch `web-m3`)
+
+- **Build:** the React project, sign-in with GitHub or Google, safe sessions, and a page to create and cancel API keys.
+- **You learn:** React with TypeScript, and how sign-in works.
+- **Done when:** you sign in, create a key, sync a scan with it, cancel the key, and the next sync is refused.
+
+### Web M4. Dashboard (branch `web-m4`), version 0.5
+
+- **Build:** statistics such as open problems by severity and how they change over time, findings with filters, the path picture, fix cards, scan history, comparison, and download or delete your data.
+- **You learn:** showing data clearly, and defending a website against attacks such as cross-site scripting.
+- **Done when:** the numbers on the website match the terminal, and a friend who is not technical can say what the worst problem is and how to fix it. This is the version to put in your portfolio, with pictures or a video.
+
+### Web M5. Test everything (branch `web-m5`)
+
+- **Build:** tests for the whole road from a scan to the website, and fixes for everything they find.
+- **You learn:** attacking your own website, and testing it under load.
+- **Done when:** the Terminal M8 tests and ZAP find nothing serious, every API address refuses another account, a large number of uploads does not break it, a backup has been restored, and a second person has tested its security.
+
+### Web M6. Go online (branch `web-m6`), version 1.0
+
+- **Build:** hosting, monitoring, backups, paid plans through a payment company, a privacy policy and terms. We never see or store a card number.
 - **You learn:** running a real service, and answering for other people’s data.
-- **Done when:** a full security test of the live site is clean, a backup has been restored once, and a test payment turns the paid plan on and off.
+- **Done when:** the live site passes the security test again, and a test payment turns the paid plan on and off.
 
-Before M14 opens to strangers, a second person should test its security, and a lawyer should check the privacy policy and terms. Hosting costs money each month. I will compare prices at the start of M14.
+Before Web M6 opens to strangers, a lawyer should check the privacy policy and terms. Hosting costs money each month. I will compare prices at the start of Web M6.
 
 ## Git and documents
 
 ### Branches
 
 ```text
+Part 1, terminal tool
 main   README, licence, this plan, empty docs
   m1   foundation
     m2   web checks
       m3   fixes and reports
-        ...  up to m14
+        ...  up to m11, then merged into main as terminal-v1.0
+
+Part 2, web dashboard
+main   the finished terminal tool
+  web-m1   API and database
+    web-m2   sync from the terminal
+      ...  up to web-m6, then merged into main as web-v1.0
 ```
 
 1. After your go-ahead I make the Git repository in your folder and put the starting files on `main`.
@@ -570,7 +612,7 @@ main   README, licence, this plan, empty docs
 3. I merge `m1` into `main` and tag it, so `main` always holds the last approved version. Then `m2` starts from `m1`.
 4. If we find a mistake in an old milestone, we fix it there and merge it forward.
 
-The repository stays only on your Mac until you ask for GitHub. When you do, I suggest a private repository until v0.8, then public for your portfolio. Before it goes public, choose the licence for the API and dashboard: the current MIT licence would let anyone sell their own hosted copy.
+The repository stays only on your Mac until you ask for GitHub. When you do, I suggest a private repository until Terminal M11, then public. Before the API and dashboard go public, choose the licence for the API and dashboard: the current MIT licence would let anyone sell their own hosted copy.
 
 ### Documents in the repository
 
@@ -581,7 +623,7 @@ The repository stays only on your Mac until you ask for GitHub. When you do, I s
 | `docs/BUILD-JOURNAL.md` | Anyone who wants to know how it was built | Every step in order, in plain English | Every working session |
 | `docs/USAGE-GUIDE.md` | A user | Tasks with screenshots, from first scan to fixing a path | Every milestone from M1 |
 | `docs/PLAN.md` | Us | A copy of this plan, with finished parts ticked | When the plan changes |
-| `docs/THREAT-MODEL.md` | A security reader | How someone could attack or misuse Ferrobreach, and how we stop it | M1, M2, M4, M8, M10 to M14 |
+| `docs/THREAT-MODEL.md` | A security reader | How someone could attack or misuse Ferrobreach, and how we stop it | M1, M2, M4, M8, M10, M11 and every web milestone |
 | docs/PROTECT-NOW.md | You | Steps to protect your own app and cloud today, and what to do in an attack | When a tool or AWS changes |
 
 Each feature page has the same five parts: what it does, an everyday example, how it works inside, how to use it, and what it can’t do.
@@ -596,7 +638,7 @@ Each journal entry also has the same parts:
 
 ### Screenshots
 
-A small script opens the tool on the practice lab and takes every picture again. The guide therefore always matches the current version, and no real address or account appears in it. M1 to M10 show the terminal and the report. Dashboard pictures start in M11.
+A small script opens the tool on the practice lab and takes every picture again. The guide therefore always matches the current version, and no real address or account appears in it. Part 1 shows the terminal and the HTML page. Website pictures start in Web M3.
 
 ## Safety, testing and risks
 
@@ -605,7 +647,7 @@ A small script opens the tool on the practice lab and takes every picture again.
 PathProof only looked: it never logged in, attacked or changed anything. You now want a real breacher and protector, so two milestones go further, with limits:
 
 - **M8 sends active tests.** They are off by default, need `level = "active"` in the scope file and proof that you own the target, use only your own test users, and stop at proof. They never delete data, guess passwords or flood a server.
-- **M12 can change AWS.** Only one change at a time, only after you type yes, with a separate role and an undo.
+- **M10 can change AWS.** Only one change at a time, only after you type yes, with a separate role and an undo.
 
 The other rules stay:
 
@@ -617,7 +659,7 @@ The other rules stay:
 
 ### Rules for the online dashboard
 
-A database of other people’s weaknesses is exactly what an attacker wants. So these rules start in M10, not at the end:
+A database of other people’s weaknesses is exactly what an attacker wants. So these rules start in Web M1, not at the end:
 
 - The website never gets AWS access, never starts a scan and never sends a command to the terminal tool.
 - Every table with customer data belongs to one account, and the database itself checks this too.
@@ -625,14 +667,14 @@ A database of other people’s weaknesses is exactly what an attacker wants. So 
 - Keys are stored as fingerprints, have an end date and can be cancelled.
 - Uploads have a size and speed limit.
 - A user can download or delete all their data.
-- It stays on your computer until M14.
+- It stays on your computer until Web M6.
 
 ### How we test
 
 - Every check has a weak example it must report and a safe example it must not.
 - Every fix is tested: apply it in the lab, check again, and the problem must be gone.
 - Formatting, code warnings, all tests and known weak packages are checked on every milestone.
-- Ferrobreach scans its own code from M6, and attacks its own API and dashboard from M10.
+- Ferrobreach scans its own code from M6, and attacks its own API and website in Part 2.
 - For every API address, one test signs in as another account and must be refused.
 - The terminal viewer removes hidden control characters from scanned text, so a hostile site can’t play tricks on your terminal.
 - The HTML page shows scanned text only as text. It never runs it, and it loads nothing from the internet.
@@ -648,14 +690,14 @@ A database of other people’s weaknesses is exactly what an attacker wants. So 
 | A clean report gives false confidence | Every report lists what was not checked, and we compare with known tools |
 | A scan disturbs your live app | Look-only first, a speed limit, and active tests on a copy |
 | Someone steals your scan results | A private file, no secrets inside, and disk encryption on your Mac |
-| The plan is large for one person | M1 to M9 protect your own systems. You can stop there and still reach your goal |
-| The online database is stolen | No AWS keys or secrets in it, separate accounts, security tests before M14, and deleting on request |
+| The plan is large for one person | Part 1 alone protects your own systems. You can stop there and still reach your goal |
+| The online database is stolen | No AWS keys or secrets in it, separate accounts, security tests before Web M6, and deleting on request |
 | Nobody pays for the dashboard | The free tool is useful alone, and real payments come last, after people use it |
 | False alarms make people ignore the tool | Safe examples in every test, and a clear difference between proven and possible |
 | The pretend AWS behaves differently from the real one | From M4 we also use an empty AWS account that belongs to you |
-| A forgotten test server costs money | The M13 comparison prints a cost estimate first and deletes everything after |
+| A forgotten test server costs money | The M11 comparison prints a cost estimate first and deletes everything after |
 | Someone attacks Ferrobreach itself, as happened to the [Trivy scanner](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23) in March 2026 | Fixed library versions, few libraries, GitHub Actions fixed to an exact commit, and signed downloads |
-| Prowler adds a feature we planned | We compare again at M11 and M13 and update the table |
+| Prowler adds a feature we planned | We compare again at M11 and Web M4 and update the table |
 | Someone misuses the tool | The scope gate, proof of ownership, the activity log and a clear notice in the README |
 
 ### Sources

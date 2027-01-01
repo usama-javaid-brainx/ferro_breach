@@ -28,7 +28,7 @@ pub enum Level {
     Look,
     /// Also send test attacks that stop at proof (from milestone 8).
     Active,
-    /// Also change settings, one at a time, after a yes (from milestone 12).
+    /// Also change settings, one at a time, after a yes (from milestone 10).
     Fix,
 }
 

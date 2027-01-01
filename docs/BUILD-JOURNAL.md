@@ -129,7 +129,31 @@ M9, and nobody had asked what protects it until then.
 
 **Try it yourself.** Start with step 1 in [PROTECT-NOW.md](PROTECT-NOW.md).
 
-## Step 6. Your three functions (waiting)
+## Step 6. Two parts, one after the other (1 January 2027, branch `m1`)
+
+**What we wanted.** Build the whole terminal tool first and test it well. Build
+the web dashboard after that, as its own piece of work.
+
+**What we did.** We divided the milestones into two lists:
+
+1. Part 1, the terminal tool: M1 to M11. The last one tests everything and
+   releases version 1.0.
+2. Part 2, the web dashboard: Web M1 to Web M6. Its branches are called
+   `web-m1`, `web-m2` and so on.
+
+The command `--push-to-cloud` moved to Web M2, because it can't be tested before
+the API exists. Guided AWS changes are now Terminal M10. Older steps in this
+journal still use the old numbers.
+
+**Why this way.** One finished thing is safer than two half-finished things. The
+terminal tool also protects the owner's own systems without the website.
+
+**What went wrong.** Two lists that both start at M1 are easy to mix up. So "M4"
+alone always means the terminal tool, and we write "Web M4" in full.
+
+**Try it yourself.** Read both lists at the top of [PLAN.md](PLAN.md).
+
+## Step 7. Your three functions (waiting)
 
 Write them with [the M1 lesson](learn/m1.md). Then fill in this step yourself:
 what you did, what went wrong, and what you learned.

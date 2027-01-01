@@ -1,7 +1,8 @@
 # Threat model
 
 How could someone attack or misuse Ferrobreach, and what stops it? This page
-grows in M2, M4, M8 and M10 to M14.
+grows in M2, M4, M8, M10 and M11 of the terminal tool, and in every web
+milestone.
 
 | What could go wrong | What stops it in M1 | What is left |
 | --- | --- | --- |
