@@ -13,4 +13,4 @@ copy matters as much as the weak one: a good scanner stays quiet about it.
 **How to use it.** See [lab/README.md](../../lab/README.md).
 
 **What it can't do.** It has no HTTPS yet, so certificate checks need an extra
-app in M2.
+app in App M2.

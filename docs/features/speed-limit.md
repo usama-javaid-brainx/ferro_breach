@@ -12,4 +12,4 @@ evenly, so five can't leave together. Two hosts do not slow each other.
 **How to use it.** It is always on. There is no setting.
 
 **What it can't do.** Two copies of the tool running together do not know about
-each other. Nothing sends requests in M1, so for now only the tests use it.
+each other. Nothing sends requests in App M1, so for now only the tests use it.

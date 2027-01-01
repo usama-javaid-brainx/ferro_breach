@@ -11,11 +11,11 @@ docker compose -f lab/compose.yaml down
 
 | App | Address | Used from |
 | --- | --- | --- |
-| Weak app | http://127.0.0.1:8081 | M2 |
-| Safe app, the same site repaired | http://127.0.0.1:8082 | M2 |
-| Open Redis database | 127.0.0.1:16379 | M2 |
-| Pretend AWS (moto) | http://127.0.0.1:5001 | M4 |
-| OWASP Juice Shop | http://127.0.0.1:3001 | M8 |
+| Weak app | http://127.0.0.1:8081 | App M2 |
+| Safe app, the same site repaired | http://127.0.0.1:8082 | App M2 |
+| Open Redis database | 127.0.0.1:16379 | App M2 |
+| Pretend AWS (moto) | http://127.0.0.1:5001 | AWS M1 |
+| OWASP Juice Shop | http://127.0.0.1:3001 | App M7 |
 
 ## Mistakes planted in the weak app
 

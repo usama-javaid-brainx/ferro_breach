@@ -153,7 +153,33 @@ alone always means the terminal tool, and we write "Web M4" in full.
 
 **Try it yourself.** Read both lists at the top of [PLAN.md](PLAN.md).
 
-## Step 7. Your three functions (waiting)
+## Step 7. Applications first, then AWS (1 January 2027, branch `m1`)
 
-Write them with [the M1 lesson](learn/m1.md). Then fill in this step yourself:
+**What we wanted.** Finish the tool for web applications completely before we
+start with AWS. Also, be clear about which kinds of apps it can check.
+
+**What we did.**
+
+1. Divided the terminal tool into two sections: App M1 to App M10, and then
+   AWS M1 to AWS M6. The website stays last.
+2. Added framework checks for React, Next.js, Express, Rails, Laravel and Django
+   (App M5). The package check also covers gems and Composer.
+3. Solved the React problem. A React page is empty until a browser runs it, so
+   the page finder uses a real browser, an OpenAPI file or a recording (App M6).
+4. Divided the attack paths. Paths inside the app come in App M8, and paths from
+   the app into the cloud come in AWS M2.
+5. Added a monthly list to [PROTECT-NOW.md](PROTECT-NOW.md), because our own AWS
+   checks now come later.
+
+**Why this way.** One finished part is more useful than two half parts.
+
+**What went wrong.** The old plan would have read only the HTML of a page. It
+would have seen almost nothing in a React app and could have said "no problems".
+
+**Try it yourself.** Read "How the application tool works" in
+[PLAN.md](PLAN.md).
+
+## Step 8. Your three functions (waiting)
+
+Write them with [the App M1 lesson](learn/m1.md). Then fill in this step yourself:
 what you did, what went wrong, and what you learned.

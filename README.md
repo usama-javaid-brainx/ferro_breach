@@ -4,9 +4,9 @@ Ferrobreach finds weaknesses in web apps and AWS, shows how they join into one
 attack, and gives the fix for each one. It is written in Rust and runs on your
 own computer. Its first job is to help keep its owner's own app and cloud safe.
 
-**Status: terminal milestone 1 of 11.** The safety gate works. There are no
-scans yet: those start in milestone 2. An optional web dashboard comes later, as
-a second part with its own 6 milestones.
+**Status: App M1.** The safety gate works. There are no scans yet: those start
+in App M2. We first finish the tool for web applications (App M1 to App M10),
+then add AWS (AWS M1 to AWS M6), and build an optional web dashboard last.
 
 ![The gate allows the practice lab](docs/images/m1-allowed.png)
 
@@ -22,7 +22,7 @@ cargo run -- log                  # what did the tool do?
 ```
 
 If `check my-lab` says that the permission has ended, exercise 1 of the
-[M1 lesson](docs/learn/m1.md) is still waiting for you.
+[App M1 lesson](docs/learn/m1.md) is still waiting for you.
 
 ## Safety rules
 
@@ -40,7 +40,7 @@ If `check my-lab` says that the permission has ended, exercise 1 of the
 | Use the tool | [Usage guide](docs/USAGE-GUIDE.md) |
 | Know how one feature works | [Feature pages](docs/features/) |
 | See how it was built, step by step | [Build journal](docs/BUILD-JOURNAL.md) |
-| Learn milestone 1 and write my part | [M1 lesson](docs/learn/m1.md) |
+| Learn App M1 and write my part | [App M1 lesson](docs/learn/m1.md) |
 | Know what comes next | [Plan](docs/PLAN.md) |
 | Know how the tool itself could be attacked | [Threat model](docs/THREAT-MODEL.md) |
 | Practise safely | [Practice lab](lab/README.md) |

@@ -1,9 +1,9 @@
 # Usage guide
 
-This guide grows with every milestone. In M1 you can set your permission and
+This guide grows with every milestone. In App M1 you can set your permission and
 ask the gate.
 
-The pictures show the tool after exercise 1 of the [M1 lesson](learn/m1.md).
+The pictures show the tool after exercise 1 of the [App M1 lesson](learn/m1.md).
 Before that, `check` always says that the permission has ended.
 
 From the project folder, write `cargo run --` where the pictures say

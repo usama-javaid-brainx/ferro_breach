@@ -3,10 +3,14 @@
 Ferrobreach finds weaknesses in web apps and AWS and gives the fixes.
 Read `docs/PLAN.md` first. Build one milestone at a time, and stop after each.
 
-There are two parts with their own milestones: the terminal tool (M1 to M11) and
-then the web dashboard (Web M1 to Web M6). No web work starts before Terminal M11
-has passed its full test and the owner has approved it. "M4" alone means the
-terminal tool. Always write "Web M4" in full.
+There are three sections, in this order: the terminal tool for applications
+(App M1 to App M10), then the same tool for AWS (AWS M1 to AWS M6), then the web
+dashboard (Web M1 to Web M6). No section starts before the one before it has
+passed its full test and the owner has approved it. Always write the full name,
+such as "App M4". Never write "M4" alone.
+
+Version 1.0 covers web applications and web APIs. Framework checks cover React,
+Next.js, Express, Rails, Laravel and Django.
 
 ## The goal
 Keep the owner's own app and cloud safe. Making a product for other people
@@ -40,7 +44,7 @@ publish the code, or spend money.
 - **Use proven parts.** Never invent cryptography or sign-in. Add few
   libraries, and check that each one is maintained.
 - **Prove that a check works.** Compare each milestone with a known tool, such
-  as ZAP, Prowler or osv-scanner, and write down what we miss.
+  as ZAP, osv-scanner, Brakeman, Semgrep or Prowler, and write down what we miss.
 - **Review your own change** for security before each commit. At the end of a
   milestone, review the whole milestone and tell the owner what is still weak.
 - **Say no when needed.** If the owner asks for something unsafe, explain the
@@ -56,7 +60,7 @@ publish the code, or spend money.
 ## Rules for the tool
 - Every target passes `scope.rs` first. Every check asks for a ticket.
 - No unsafe code. No `unwrap()` or `expect()` outside tests.
-- Only look by default. Active tests come in M8, changes in M10.
+- Only look by default. Active tests come in App M6, changes in AWS M5.
 - Results stay on the user's computer. Sending them online is always a choice
   (`--push-to-cloud`, from Web M2). The website never gets AWS access and never
   starts a scan.
@@ -69,6 +73,6 @@ Run `./scripts/check.sh`. Update the feature page, `docs/BUILD-JOURNAL.md` and
 `docs/USAGE-GUIDE.md` together with the code.
 
 ## Branches
-`m1` starts from `main`, `m2` from `m1`, and so on. A milestone is merged into
-`main` and tagged only after the owner approves it. The web dashboard uses
-`web-m1`, `web-m2` and so on. `web-m1` starts from `main` after Terminal M11.
+`m1` is App M1 and starts from `main`. `app-m2` starts from `m1`, and so on. A milestone is merged into
+`main` and tagged only after the owner approves it. `aws-m1` starts
+from `main` after App M10, and `web-m1` starts from `main` after AWS M6.

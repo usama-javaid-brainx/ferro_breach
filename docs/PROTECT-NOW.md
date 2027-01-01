@@ -107,6 +107,16 @@ documentation. We have not run them on your systems.
 
 Keep both reports private. They are a list of ways into your system.
 
+## Every month
+
+Ferrobreach checks applications first. It checks AWS only from milestone AWS M1,
+so this list protects your AWS account until then.
+
+- [ ] Run step 11 (Prowler) again and look for anything new.
+- [ ] Look at the GuardDuty findings and your AWS bill.
+- [ ] Update packages and servers again (step 5).
+- [ ] Delete users, keys and servers that nobody uses any more.
+
 ## If you think you are being attacked
 
 1. **Stay calm and write down** what you see, with the time.
