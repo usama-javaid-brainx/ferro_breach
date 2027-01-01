@@ -1,5 +1,5 @@
 #!/bin/sh
-# Everything that must pass before a commit. Unfinished exercises are skipped.
+# Everything that must pass before a commit.
 set -e
 cd "$(dirname "$0")/.."
 cargo fmt --all --check

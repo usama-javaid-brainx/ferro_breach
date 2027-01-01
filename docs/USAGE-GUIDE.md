@@ -3,9 +3,6 @@
 This guide grows with every milestone. In App M1 you can set your permission and
 ask the gate.
 
-The pictures show the tool after exercise 1 of the [App M1 lesson](learn/m1.md).
-Before that, `check` always says that the permission has ended.
-
 From the project folder, write `cargo run --` where the pictures say
 `ferrobreach`.
 
@@ -52,7 +49,7 @@ cargo run -- log
 | Message | What to do |
 | --- | --- |
 | `I can't read scope.toml` | Run `init` first, or go to the folder that has the file |
-| `permission ended on ...` | Do exercise 1. After that: ask the owner again, then change `expires` |
+| `permission ended on ...` | Ask the owner for permission again, then change `expires` |
 | `is not in your scope file` | Add it only if you have permission |
 | `mistake in the scope file` | The message shows the line. Compare it with `scope.example.toml` |
 | `port is already allocated` when the lab starts | Another program uses that port. Stop it, or change the first port number in `lab/compose.yaml` |

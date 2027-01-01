@@ -17,7 +17,7 @@ use std::path::Path;
 use jiff::civil::Date;
 use serde::Deserialize;
 
-use crate::exercises::{permission_has_ended, tidy_host};
+use crate::secret::safe_target;
 
 /// How far a test may go. Each level also allows the levels before it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default, Deserialize)]
@@ -190,7 +190,7 @@ impl Scope {
                 });
             }
         }
-        Err(Refused::NotListed(asked.to_string()))
+        Err(Refused::NotListed(safe_target(asked)))
     }
 
     /// Stop early on mistakes that could widen the scope by accident.
@@ -248,6 +248,20 @@ impl Target {
         }
         Ok(())
     }
+}
+
+/// Is the permission over? The last day itself is still allowed.
+fn permission_has_ended(last_day: Date, today: Date) -> bool {
+    today > last_day
+}
+
+/// One standard way to write a host: no spaces around it, no dot at the end,
+/// and small letters. So ` Example.com. ` and `example.com` are the same host.
+///
+/// Only one dot goes. `example.com..` is a mistake, and it stays visible.
+fn tidy_host(host: &str) -> String {
+    let host = host.trim();
+    host.strip_suffix('.').unwrap_or(host).to_ascii_lowercase()
 }
 
 fn host_ticket(host: &str, level: Level) -> AllowedHost {
@@ -310,8 +324,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "exercise 1: needs permission_has_ended"]
-    fn exercise_1_listed_target_gets_tickets() {
+    fn listed_target_gets_tickets() {
         let tickets = ask("my-lab", Level::Look).unwrap();
         let names: Vec<_> = tickets.hosts.iter().map(AllowedHost::name).collect();
         assert_eq!(names, ["localhost", "127.0.0.1"]);
@@ -319,8 +332,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "exercise 1: needs permission_has_ended"]
-    fn exercise_1_one_host_gets_only_its_own_ticket() {
+    fn one_host_gets_only_its_own_ticket() {
         let tickets = ask("localhost", Level::Look).unwrap();
         assert_eq!(tickets.hosts.len(), 1);
         assert!(tickets.accounts.is_empty());
@@ -329,8 +341,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "exercise 1: needs permission_has_ended"]
-    fn exercise_1_unknown_host_is_not_listed() {
+    fn unknown_host_is_not_listed() {
         for host in ["example.com", "localhost.example.com", "deep.example.com"] {
             let answer = ask(host, Level::Look);
             assert_eq!(answer, Err(Refused::NotListed(host.to_string())));
@@ -338,8 +349,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "exercise 1: needs permission_has_ended"]
-    fn exercise_1_level_is_respected() {
+    fn level_is_respected() {
         assert!(matches!(
             ask("my-lab", Level::Active),
             Err(Refused::LevelTooHigh { .. })
@@ -359,10 +369,27 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "exercise 2: needs tidy_host (and exercise 1)"]
-    fn exercise_2_messy_host_still_matches() {
+    fn messy_host_still_matches() {
         let tickets = ask(" LocalHost. ", Level::Look).unwrap();
         assert_eq!(tickets.hosts[0].name(), "localhost");
+    }
+
+    #[test]
+    fn the_last_day_is_still_allowed() {
+        let last_day = day("2027-03-31");
+        assert!(!permission_has_ended(last_day, day("2027-01-01")));
+        assert!(!permission_has_ended(last_day, last_day));
+        assert!(permission_has_ended(last_day, day("2027-04-01")));
+    }
+
+    #[test]
+    fn hosts_are_written_in_one_way() {
+        assert_eq!(tidy_host("example.com"), "example.com");
+        assert_eq!(tidy_host("  Example.COM "), "example.com");
+        assert_eq!(tidy_host("example.com."), "example.com");
+        assert_eq!(tidy_host("example.com.."), "example.com.");
+        // This K is another letter that only looks like a K. It must not match.
+        assert_ne!(tidy_host("\u{212a}ite.example"), "kite.example");
     }
 
     #[test]

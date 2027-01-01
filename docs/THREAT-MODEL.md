@@ -10,7 +10,7 @@ grows with every milestone that adds a new danger.
 | A typing mistake changes the permission | Unknown words in `scope.toml` are refused | A correct but wrong host name |
 | An old permission is used again | The last day is checked every time | Someone can change the computer's clock |
 | The tool overloads a server | Speed limit per host | Two copies at the same time |
-| A secret leaks through the log | Values with secret names are hidden, and the folder is private | Secrets with innocent names |
+| A secret leaks through the log | Values with secret names and passwords in web addresses are hidden. The folder and the file are private | Secrets with innocent names |
 | Hidden codes in a name change your terminal | Control characters are removed before printing | None known |
 | A name points to a new address after approval | Nothing yet | App M2 must decide this before the first request |
 | A redirect sends the tool to another website | Nothing yet, and no requests are sent in App M1 | App M2 must ask the scope gate again after each redirect |

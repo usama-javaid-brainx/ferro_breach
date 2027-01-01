@@ -21,9 +21,6 @@ cargo run -- check example.com    # refused: it is not in your scope file
 cargo run -- log                  # what did the tool do?
 ```
 
-If `check my-lab` says that the permission has ended, exercise 1 of the
-[App M1 lesson](docs/learn/m1.md) is still waiting for you.
-
 ## Safety rules
 
 1. Test only what you own or have written permission to test.
@@ -40,7 +37,7 @@ If `check my-lab` says that the permission has ended, exercise 1 of the
 | Use the tool | [Usage guide](docs/USAGE-GUIDE.md) |
 | Know how one feature works | [Feature pages](docs/features/) |
 | See how it was built, step by step | [Build journal](docs/BUILD-JOURNAL.md) |
-| Learn App M1 and write my part | [App M1 lesson](docs/learn/m1.md) |
+| Understand the App M1 code | [App M1 lesson](docs/learn/m1.md) |
 | Know what comes next | [Plan](docs/PLAN.md) |
 | Know how the tool itself could be attacked | [Threat model](docs/THREAT-MODEL.md) |
 | Practise safely | [Practice lab](lab/README.md) |

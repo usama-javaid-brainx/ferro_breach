@@ -50,8 +50,7 @@ fn a_stranger_is_refused_and_the_log_shows_it() {
 }
 
 #[test]
-#[ignore = "exercise 1: needs permission_has_ended"]
-fn exercise_1_the_lab_is_allowed() {
+fn the_lab_is_allowed() {
     let folder = tempfile::tempdir().unwrap();
     run(folder.path(), &["init", "--lab"]);
     let answer = run(folder.path(), &["check", "my-lab"]);
@@ -60,4 +59,14 @@ fn exercise_1_the_lab_is_allowed() {
 
     let stranger = run(folder.path(), &["check", "example.com"]);
     assert!(text(&stranger.stderr).contains("not in your scope file"));
+}
+
+#[test]
+fn a_typed_password_is_never_shown_or_saved() {
+    let folder = tempfile::tempdir().unwrap();
+    run(folder.path(), &["init", "--lab"]);
+    let answer = run(folder.path(), &["check", "https://me:hunter2@example.com"]);
+    assert!(!answer.status.success());
+    assert!(!text(&answer.stderr).contains("hunter2"));
+    assert!(!text(&run(folder.path(), &["log"]).stdout).contains("hunter2"));
 }

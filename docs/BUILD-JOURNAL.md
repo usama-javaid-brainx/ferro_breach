@@ -225,3 +225,29 @@ its own pull request.
 **What went wrong.** Nothing yet.
 
 **Try it yourself.** `cargo run -- --help`, then `./scripts/check.sh`.
+
+## Step 10. App M1 is finished (1 January 2027, branch `m1`)
+
+**What we wanted.** Complete the last three functions, and look at the whole
+milestone again as an attacker would.
+
+**What we did.**
+
+1. Wrote the three functions that were left as exercises: the last day of a
+   permission, one way to write a host, and secret names. They now live in
+   `scope.rs` and `secret.rs`, next to the code that uses them.
+2. Turned on the ten tests that waited for them, and added new ones.
+3. Explained each function in [the App M1 lesson](learn/m1.md).
+
+**Why this way.** The owner asked Claude to write all the code from now on. The
+lesson explains it, so nothing is a black box.
+
+**What went wrong.** The review found two leaks, and both are repaired:
+
+- If you typed `check https://me:password@site`, the password was shown and
+  saved in the activity log.
+- If the log folder already existed and was open to other users, they could read
+  the log file. Now the file itself is private too.
+
+**Try it yourself.** `cargo run -- init --lab`, then
+`cargo run -- check my-lab`.

@@ -8,7 +8,7 @@ use std::path::Path;
 use jiff::Timestamp;
 use rusqlite::{Connection, params};
 
-use crate::secret::safe_pair;
+use crate::secret::{safe_pair, safe_target};
 
 /// Raise this number and add a step to `prepare` when the tables change.
 const TABLES_VERSION: i64 = 1;
@@ -17,7 +17,7 @@ const TABLES_VERSION: i64 = 1;
 pub enum LogError {
     #[error("the activity log does not work: {0}")]
     Database(#[from] rusqlite::Error),
-    #[error("I can't create the folder for the activity log: {0}")]
+    #[error("I can't create the activity log: {0}")]
     Folder(#[from] std::io::Error),
     #[error("the activity log was made by a newer Ferrobreach (version {0})")]
     TooNew(i64),
@@ -40,7 +40,9 @@ impl ActivityLog {
     /// Open the log file, or make it. Only your own user can read it.
     pub fn open(folder: &Path) -> Result<Self, LogError> {
         make_private_folder(folder)?;
-        ActivityLog::prepare(Connection::open(folder.join("activity.db"))?)
+        let file = folder.join("activity.db");
+        make_private_file(&file)?;
+        ActivityLog::prepare(Connection::open(file)?)
     }
 
     fn prepare(db: Connection) -> Result<Self, LogError> {
@@ -66,7 +68,7 @@ impl ActivityLog {
         Ok(ActivityLog { db })
     }
 
-    /// Write one line. Details with a secret name are hidden before saving.
+    /// Write one line. Secrets in the target and the details are hidden first.
     pub fn record(
         &self,
         now: Timestamp,
@@ -82,7 +84,7 @@ impl ActivityLog {
             params![
                 now.strftime("%Y-%m-%dT%H:%M:%SZ").to_string(),
                 action,
-                target,
+                safe_target(target),
                 result,
                 details.join(" ")
             ],
@@ -118,9 +120,27 @@ fn make_private_folder(folder: &Path) -> std::io::Result<()> {
         .create(folder)
 }
 
+/// The folder may be older than the log and open to others, so the file itself
+/// must be private too.
+#[cfg(unix)]
+fn make_private_file(file: &Path) -> std::io::Result<()> {
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+    std::fs::OpenOptions::new()
+        .append(true)
+        .create(true)
+        .mode(0o600)
+        .open(file)?
+        .set_permissions(std::fs::Permissions::from_mode(0o600))
+}
+
 #[cfg(not(unix))]
 fn make_private_folder(folder: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(folder)
+}
+
+#[cfg(not(unix))]
+fn make_private_file(_file: &Path) -> std::io::Result<()> {
+    Ok(())
 }
 
 #[cfg(test)]
@@ -155,6 +175,10 @@ mod tests {
             .unwrap();
         let entry = &log.latest(1).unwrap()[0];
         assert_eq!(entry.details, "password=[hidden]");
+
+        log.record(noon(), "check", "https://me:hunter2@a.example", "no", &[])
+            .unwrap();
+        assert!(!log.latest(1).unwrap()[0].target.contains("hunter2"));
     }
 
     #[test]
@@ -175,6 +199,19 @@ mod tests {
         let place = folder.path().join("private");
         ActivityLog::open(&place).unwrap();
         let mode = std::fs::metadata(&place).unwrap().permissions().mode();
+        assert_eq!(mode & 0o077, 0);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_file_is_private_even_in_an_open_folder() {
+        use std::os::unix::fs::PermissionsExt;
+        let folder = tempfile::tempdir().unwrap();
+        let open_to_all = std::fs::Permissions::from_mode(0o755);
+        std::fs::set_permissions(folder.path(), open_to_all).unwrap();
+        ActivityLog::open(folder.path()).unwrap();
+        let file = folder.path().join("activity.db");
+        let mode = std::fs::metadata(file).unwrap().permissions().mode();
         assert_eq!(mode & 0o077, 0);
     }
 }
