@@ -88,6 +88,9 @@ part is built yet.
 5. Free users can also see their findings as a visual screen inside the
    terminal, with `ferrobreach view`. The first version comes in M3, and attack
    paths join in M5.
+6. The results must be easy to understand without a security background. So M3
+   also makes one HTML page that opens in the browser, works offline and starts
+   with the worst problem and what to fix first.
 
 **Why this way.** The API in Rust can share code with the terminal tool. Nest
 would need the same rules written twice. We chose PostgreSQL and not MongoDB

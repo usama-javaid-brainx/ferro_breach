@@ -13,7 +13,7 @@ It has two parts:
 
 - **M1, Foundation:** the project setup, the safety gate that allows only permitted targets, and the practice lab.
 - **M2, Web app from outside:** checks for open ports, HTTPS, security headers, cookies, exposed files and DNS.
-- **M3, Fixes and reports (version 0.1):** a fix for every M2 problem, a new check after you fix it, a visual screen in the terminal, and reports.
+- **M3, Fixes and reports (version 0.1):** a fix for every M2 problem, a new check after you fix it, a visual screen in the terminal, and an easy HTML results page for the browser.
 - **M4, Inside AWS:** 12 core AWS checks, each with its fix, using read-only access.
 - **M5, Attack paths:** joins web and AWS problems into one path, draws it in the terminal and shows what to fix first.
 - **M6, API and push:** the Rust API, the PostgreSQL database, API keys and `--push-to-cloud`. It runs only on your computer.
@@ -40,7 +40,7 @@ The "Milestones" section further down has the details: what gets built, what you
 
 - 31 December 2026: start M1, and learn as we build. Each milestone leaves small pieces for you to write.
 - 1 January 2027: results stay local by default, and pushing them online is the user’s choice. The dashboard uses React, a Rust API and PostgreSQL.
-- 1 January 2027: free users can see their findings visually inside the terminal tool, with `ferrobreach view`. No account or internet is needed. They also get the HTML report, and can run the dashboard themselves with Docker.
+- 1 January 2027: free users can see their findings visually inside the terminal tool, with `ferrobreach view`. No account or internet is needed. They also get a real HTML page in the browser, which is the easiest one to read. Both must be easy to understand for someone without a security background. They can also run the dashboard themselves with Docker.
 
 **Open question for you**
 
@@ -171,7 +171,7 @@ There are 47 features, listed with the milestone that builds them. Each one gets
 | # | Feature | What it does | Milestone |
 | --- | --- | --- | --- |
 | 35 | Terminal viewer | `ferrobreach view` opens a visual screen in the terminal: bars for each severity, a findings list with filters, and the fix for the one you select. Attack paths join in M5 | M3, M5 |
-| 36 | Reports | HTML that opens in a browser and prints to PDF, plus JSON and SARIF. Attack path pictures join in M5 | M3 |
+| 36 | Reports | An HTML results page with a summary, severity chart, filters, plain explanations and fixes. It opens in the browser, works offline and prints to PDF. Also JSON and SARIF for other tools. Attack path pictures join in M5 | M3 |
 | 37 | Accept a risk | Hides a finding with a reason and an end date | M6 |
 | 38 | Schedule and alerts | Repeats scans and sends only new problems to Slack or email | M12 |
 | 39 | Compliance view | Links findings to OWASP Top 10:2025 and CIS AWS | M12 |
@@ -315,7 +315,7 @@ ferrobreach paths                         show the attack paths
 ferrobreach fix FB-012                    show the fix for one finding
 ferrobreach verify FB-012                 check again after the fix
 ferrobreach accept FB-012                 accept a risk, with a reason and an end date
-ferrobreach report --format html          write a report
+ferrobreach report --open                 make the HTML page and open it in the browser
 
 Optional, with a paid account:
 ferrobreach scan my-lab --push-to-cloud   scan, then send the findings
@@ -347,6 +347,31 @@ This is a sketch with made-up findings. The real screen also has colours.
 
 It reads the last saved scan, so it also works offline. Each severity is written as a word, not only shown as a colour. If the output goes to a file or a build server, `scan` prints a plain list instead.
 
+### The results must be easy to understand
+
+This is a requirement, not an extra. There are two free ways to see the same results:
+
+|  | In the terminal | In the browser |
+| --- | --- | --- |
+| Command | `ferrobreach view` | `ferrobreach report --open` |
+| Best for | A quick look while you work | Reading calmly, printing and showing someone else |
+| What it is | A screen you control with the keyboard | One HTML file that works offline |
+
+The HTML page shows, from top to bottom:
+
+1. **The answer first:** how many problems there are, the worst one, and what to fix first.
+2. **A severity chart:** critical, high, medium and low. Each has a colour and a word.
+3. **The findings list:** with search, and filters for severity and for web, AWS or code.
+4. **Each finding opened up:** what is wrong, why it matters, how to fix it with a copy button, what the fix may break and how to check it.
+5. **Attack paths as pictures,** from M5.
+
+Rules for both:
+
+- Plain English. A security word is explained the first time it appears.
+- No finding without a next step.
+- The same names, order and colours in the terminal, in the HTML page and later in the React dashboard.
+- The HTML page works on a phone, with the keyboard only, and in light and dark mode.
+
 ## Milestones
 
 Each milestone ends with something you can run. I stop after each one, and the next starts only when you say so. I have not put dates here, because the pace depends on your hours and on the way of working you choose.
@@ -365,9 +390,9 @@ Each milestone ends with something you can run. I stop after each one, and the n
 
 ### M3. Protector: fixes and reports (branch `m3`), version 0.1
 
-- **Build:** fix cards for every M2 check, the first version of the terminal viewer (severity bars, findings, filters and fixes), `fix`, `verify`, and reports in HTML, JSON and SARIF.
+- **Build:** fix cards for every M2 check, the first version of the terminal viewer (severity bars, findings, filters and fixes), the HTML results page, `fix`, `verify`, and reports in JSON and SARIF.
 - **You learn:** traits, templates, and how to explain a risk to someone who is not technical.
-- **Done when:** you find one lab weakness in the viewer, repair it using only its fix card, and `verify` shows before and after.
+- **Done when:** someone without a security background opens the HTML page and can say what the worst problem is and how to fix it. You also repair one lab weakness using only its fix card, and `verify` shows before and after.
 
 ### M4. Breacher: inside AWS (branch `m4`)
 
@@ -516,6 +541,7 @@ A database of other people’s weaknesses is exactly what an attacker wants. So 
 - Ferrobreach attacks its own API and dashboard from M8, and scans its own code from M10.
 - For every API address, one test signs in as another account and must be refused.
 - The terminal viewer removes hidden control characters from scanned text, so a hostile site can’t play tricks on your terminal.
+- The HTML page shows scanned text only as text. It never runs it, and it loads nothing from the internet.
 
 ### Main risks
 
