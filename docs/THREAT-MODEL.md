@@ -20,4 +20,7 @@ grows with every milestone that adds a new danger.
 | A person writes that they own a target, but they don't | The scope file has an owner name and an end date | App M6 must ask for proof before active tests |
 | The test browser opens a site without permission | No browser is used yet | App M6 must block every address that is not in the scope file, and use an empty profile |
 | A recording from the browser holds passwords | No recordings are read yet | App M6 must remove cookies and passwords before it saves anything |
+| A check file from a stranger is harmful | No check files are read yet | App M5 must never run programs from a check file, and must ask the scope gate for every address |
+| A container image is built to trick the tool | No images are read yet | App M4 must limit size and never write files from an image outside its own folder |
+| The GitHub key is stolen | No GitHub key is used yet | App M9 must accept a read-only key, and never save or print it |
 | A library we use is attacked | `Cargo.lock` fixes every version, and `cargo audit` looks for known problems | A problem nobody knows yet |

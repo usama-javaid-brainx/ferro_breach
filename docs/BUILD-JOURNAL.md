@@ -179,7 +179,31 @@ would have seen almost nothing in a React app and could have said "no problems".
 **Try it yourself.** Read "How the application tool works" in
 [PLAN.md](PLAN.md).
 
-## Step 8. Your three functions (waiting)
+## Step 8. Compared with Prowler's terminal tool (1 January 2027, branch `m1`)
+
+**What we wanted.** Check that our terminal tool has everything that Prowler's
+terminal tool has, and more.
+
+**What we did.**
+
+1. Read the options and guides of Prowler's terminal tool, one by one.
+2. Found gaps and added ten features (59 to 68): choose checks, container
+   images, your own checks, GitHub settings, a repair report, compare two scans,
+   your own settings, several AWS accounts, secrets in AWS settings, and signs
+   of an attack.
+3. Added a table to [PLAN.md](PLAN.md) that says for each Prowler feature if we
+   are better, the same or smaller.
+
+**Why this way.** Prowler is strong at cloud settings. We win by protecting the
+web application and showing how a hole in it leads into AWS.
+
+**What went wrong.** The plan was not complete. It had no way to run only some
+checks, which is a basic feature. We also can't match Prowler's 662 AWS checks
+or its many clouds, so the plan says that openly.
+
+**Try it yourself.** Read "Ferrobreach against Prowler" in [PLAN.md](PLAN.md).
+
+## Step 9. Your three functions (waiting)
 
 Write them with [the App M1 lesson](learn/m1.md). Then fill in this step yourself:
 what you did, what went wrong, and what you learned.
