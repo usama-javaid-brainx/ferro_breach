@@ -1,0 +1,29 @@
+# Runs on every pull request, so a mistake is found before it reaches main.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# This job can read the code and nothing else.
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # A full commit number can't be changed later. A name like "v7" can.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the tool that looks for weak packages
+        run: cargo install cargo-audit --locked
+      - name: Format, mistakes, tests and weak packages
+        run: ./scripts/check.sh

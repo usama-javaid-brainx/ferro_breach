@@ -60,6 +60,7 @@ The terminal tool scans from the user’s own computer and keeps the results the
 - 1 January 2027: only the hosted dashboard is paid. All checks and fixes stay free.
 - 1 January 2027: three sections with their own milestones. First the terminal tool for applications, then the terminal tool for AWS, then the web dashboard. Each one is finished and tested before the next.
 - 1 January 2027: compared our plan with every feature of Prowler’s terminal tool, and added ten features (59 to 68). Ferrobreach should win at protecting web applications and their path into AWS. It will not try to copy Prowler’s number of cloud checks.
+- 1 January 2027: you approved the plan. Claude now writes all the code and explains it in plain English. The base code goes on main, and each milestone comes as a pull request into the branch before it.
 
 **Open question for you**
 
@@ -587,58 +588,58 @@ Each milestone ends with something you can run. I stop after each one, and the n
 - **You learn:** structs, private fields, `Result`, and why written permission comes first.
 - **Done when:** `my-lab` is allowed, `example.com` is refused, and code that skips the gate does not compile.
 
-### App M2. Look from outside (branch `app-m2`)
+### App M2. Look from outside (branch `m2`)
 
 - **Build:** ports, HTTPS and certificates, security headers and CORS, cookies, exposed files, public JavaScript and DNS, and a way to choose which checks run. Every address is checked against the scope file again after a redirect or a DNS change, and every result can also be “not checked”.
 - **You learn:** async Rust, how HTTPS and cookies work, and how to avoid false alarms.
 - **Done when:** it finds every planted weakness in the lab and reports nothing on the repaired copy, and we know which problems ZAP finds on the lab that we miss.
 - **For your real app:** with your yes, a first look at your own website.
 
-### App M3. Fixes and results (branch `app-m3`), version 0.1
+### App M3. Fixes and results (branch `m3`), version 0.1
 
 - **Build:** fix cards for every App M2 check, the first version of the terminal viewer (severity bars, findings, filters and fixes), the HTML results page, `fix`, `verify`, reports in JSON, SARIF and CSV, and the repair report.
 - **You learn:** traits, templates, and how to explain a risk to someone who is not technical.
 - **Done when:** someone without a security background opens the HTML page and can say what the worst problem is and how to fix it. You also repair one lab weakness using only its fix card, and `verify` shows before and after.
 
-### App M4. Code and packages (branch `app-m4`)
+### App M4. Code and packages (branch `m4`)
 
 - **Build:** secrets in code and Git history, weak packages with the ones used in real attacks first, Docker, server and GitHub workflow files, container images, and the GitHub Action.
 - **You learn:** supply chain security, and stopping problems before release.
 - **Done when:** a pull request with a planted key is stopped, a clean one passes, and we have compared the results with osv-scanner and a known secret scanner on npm, gem, Composer and Python projects and on one container image.
 - **For your real app:** with your yes, a scan of your own code. Your code never leaves your computer.
 
-### App M5. Framework checks (branch `app-m5`)
+### App M5. Framework checks (branch `m5`)
 
 - **Build:** the checks and fixes for React, Next.js, Express, Rails, Laravel and Django, and a small weak app and a repaired copy for each of them. We start with the framework of your own app. The rules live in text files, and you can add your own checks in the same way.
 - **You learn:** how each framework protects its users, and how programmers switch that protection off by mistake.
 - **Done when:** every check finds its weak sample and stays quiet on the repaired one, and we have compared the Rails results with Brakeman and the others with Semgrep.
 
-### App M6. Login and access tests (branch `app-m6`)
+### App M6. Login and access tests (branch `m6`)
 
 - **Build:** proof of ownership, the page finder with a real browser, OpenAPI files and recordings, login as two test users, the access control test and the login protection test.
 - **You learn:** how sessions work, and why broken access control is number one in the OWASP Top 10.
 - **Done when:** it finds the pages of a React app in the lab, it proves that one test user can read another’s data in the weak app but not in the repaired one, and it refuses a target without permission or proof of ownership.
 - **For your real app:** first on a copy of your app with test data. On the live app only after a backup and your yes.
 
-### App M7. Attack input tests (branch `app-m7`)
+### App M7. Attack input tests (branch `m7`)
 
 - **Build:** safe probes for SQL injection, cross-site scripting, open redirects and SSRF, with the fix in the code of each supported framework.
 - **You learn:** how these attacks work, by building the test for each.
 - **Done when:** it finds the planted flaws in the lab and in OWASP Juice Shop, changes no data, and stays quiet on the repaired apps.
 
-### App M8. Attack paths in the app (branch `app-m8`)
+### App M8. Attack paths in the app (branch `m8`)
 
 - **Build:** the graph that joins the findings, proven or possible labels, fix this first, what if, and the path picture in the viewer and the HTML page. The first three paths are: exposed file to open database, cross-site scripting with an unsafe cookie to a stolen login, and a debug page with a leaked secret key to a false login.
 - **You learn:** graphs, threat modelling and how real breaches happen.
 - **Done when:** one suggested fix makes a path disappear in the lab, and what if predicted it.
 
-### App M9. Watch and alert (branch `app-m9`)
+### App M9. Watch and alert (branch `m9`)
 
 - **Build:** scheduled scans, alerts for new problems only, a warning when a scan did not run, accepted risks with an end date, a comparison of two scans, your own settings, the GitHub settings check and the OWASP view.
 - **You learn:** monitoring, and how companies use security standards.
 - **Done when:** a new weakness sends one alert, the next scan does not send it again, and a missed scan is also reported.
 
-### App M10. Test everything and release (branch `app-m10`), version 1.0
+### App M10. Test everything and release (branch `m10`), version 1.0
 
 - **Build:** signed downloads for Mac and Linux, Homebrew, a Docker image, a page for reporting a security problem in Ferrobreach, and the finished usage guide for applications.
 - **You learn:** testing a whole product, and releasing software that strangers can trust.
@@ -749,29 +750,29 @@ Before Web M6 opens to strangers, a lawyer should check the privacy policy and t
 
 ```text
 Part 1A, application
-main   README, licence, this plan, empty docs
-  m1   App M1, foundation
-    app-m2   look from outside
-      app-m3   fixes and results
-        ...  up to app-m10, then merged into main as v1.0
+main   the base code, then every approved milestone
+  m1   App M1, foundation             pull request into main
+    m2   App M2, look from outside    pull request into m1
+      m3   App M3, fixes and results  pull request into m2
+        ...  up to m10, tagged v1.0
 
 Part 1B, AWS
 main   the finished application tool
   aws-m1   core checks
-    ...  up to aws-m6, then merged into main as v2.0
+    ...  up to aws-m6, tagged v2.0
 
 Part 2, web dashboard
 main   the finished terminal tool
   web-m1   API and database
-    ...  up to web-m6, then merged into main as web-v1.0
+    ...  up to web-m6, tagged web-v1.0
 ```
 
-1. After your go-ahead I make the Git repository in your folder and put the starting files on `main`.
-2. `m1` starts from `main`. When it is done, you run it, ask questions and approve it.
+1. The Git repository is in your folder, with the base code on `main`.
+2. `m1` starts from `main`. When it is done, I open a pull request. You run it, ask questions and approve it.
 3. I merge `m1` into `main` and tag it, so `main` always holds the last approved version. Then `m2` starts from `m1`.
 4. If we find a mistake in an old milestone, we fix it there and merge it forward.
 
-The repository stays only on your Mac until you ask for GitHub. When you do, I suggest a private repository until App M10, then public. Before the API and dashboard go public, choose the licence for the API and dashboard: the current MIT licence would let anyone sell their own hosted copy.
+You add the GitHub repository. I suggest a private one until App M10, then public. Before the API and dashboard go public, choose the licence for the API and dashboard: the current MIT licence would let anyone sell their own hosted copy.
 
 ### Documents in the repository
 

@@ -51,11 +51,8 @@ publish the code, or spend money.
   danger and offer a safer way.
 
 ## Learn as we build
-- Claude builds and explains. In each milestone, leave about three small
-  functions for the owner in an `exercises.rs` file, with an ignored test and
-  hints in `docs/learn/`. An unfinished exercise must fail safe.
-- Do not write an exercise for the owner unless they ask to see the answer.
-  Give a hint first.
+- Claude writes all the code (the owner asked for this on 1 January 2027) and
+  explains it in plain English. Each milestone gets a lesson in `docs/learn/`.
 
 ## Rules for the tool
 - Every target passes `scope.rs` first. Every check asks for a ticket.
@@ -73,6 +70,10 @@ Run `./scripts/check.sh`. Update the feature page, `docs/BUILD-JOURNAL.md` and
 `docs/USAGE-GUIDE.md` together with the code.
 
 ## Branches
-`m1` is App M1 and starts from `main`. `app-m2` starts from `m1`, and so on. A milestone is merged into
-`main` and tagged only after the owner approves it. `aws-m1` starts
-from `main` after App M10, and `web-m1` starts from `main` after AWS M6.
+`main` holds the base code and every approved milestone. `m1` is App M1 and
+starts from `main`, `m2` is App M2 and starts from `m1`, and so on. `aws-m1`
+starts from `main` after App M10, and `web-m1` starts from `main` after AWS M6.
+
+Each milestone is one pull request into the branch before it: `m1` into `main`,
+`m2` into `m1`. Never push to `main` directly after the base code. Only the
+owner merges. After a merge, point the next pull request to `main`.

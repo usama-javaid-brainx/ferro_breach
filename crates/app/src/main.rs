@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand, ValueEnum};
+use ferrobreach_core::SAFETY_RULE;
 use ferrobreach_core::activity::ActivityLog;
 use ferrobreach_core::scope::{Level, Scope};
 use jiff::{Timestamp, ZonedDateTime};
@@ -16,7 +17,7 @@ use jiff::{Timestamp, ZonedDateTime};
     name = "ferrobreach",
     version,
     about = "Finds weaknesses in your own apps and shows how to fix them.",
-    after_help = "Test only what you own or have written permission to test."
+    after_help = SAFETY_RULE
 )]
 struct Cli {
     /// Your permission file

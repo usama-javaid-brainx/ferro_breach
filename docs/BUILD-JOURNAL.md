@@ -1,6 +1,7 @@
 # Build journal
 
-Every step of building Ferrobreach, in order and in plain English.
+Every step of building Ferrobreach, in order and in plain English. Steps 2 to 4
+are on branch `m1` until its pull request is merged.
 
 ## Step 1. The plan (31 December 2026)
 
@@ -203,7 +204,24 @@ or its many clouds, so the plan says that openly.
 
 **Try it yourself.** Read "Ferrobreach against Prowler" in [PLAN.md](PLAN.md).
 
-## Step 9. Your three functions (waiting)
+## Step 9. The base code (1 January 2027, branch `main`)
 
-Write them with [the App M1 lesson](learn/m1.md). Then fill in this step yourself:
-what you did, what went wrong, and what you learned.
+**What we wanted.** A clean start on `main`, so that each milestone can come as
+its own pull request.
+
+**What we did.**
+
+1. Moved the project into its own folder, `ferro_breach`, with its own Git
+   repository.
+2. Put only the base code on `main`: two empty parts that build, the rules for
+   the code, the plan, and the script that runs all checks.
+3. Added a GitHub Action that runs the same checks on every pull request. It can
+   read the code and nothing else.
+4. Kept the safety gate, the lab and the lesson on `m1`.
+
+**Why this way.** A pull request shows only what is new. If everything was on
+`main` already, there would be nothing to review.
+
+**What went wrong.** Nothing yet.
+
+**Try it yourself.** `cargo run -- --help`, then `./scripts/check.sh`.
