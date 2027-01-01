@@ -238,6 +238,8 @@ milestone again as an attacker would.
    `scope.rs` and `secret.rs`, next to the code that uses them.
 2. Turned on the ten tests that waited for them, and added new ones.
 3. Explained each function in [the App M1 lesson](learn/m1.md).
+4. Put the code on a public GitHub repository, and added three PDF guides to the
+   plan, one for each part.
 
 **Why this way.** The owner asked Claude to write all the code from now on. The
 lesson explains it, so nothing is a black box.

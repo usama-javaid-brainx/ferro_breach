@@ -23,7 +23,7 @@ The terminal tool scans from the user’s own computer and keeps the results the
 - **App M7, Attack input tests:** safe test attacks for SQL injection, cross-site scripting, open redirects and server-side request forgery (SSRF).
 - **App M8, Attack paths:** joins the problems of your app into one attack and shows what to fix first.
 - **App M9, Watch and alert:** scheduled scans and alerts for new problems, because a safe app can become unsafe tomorrow. Also your GitHub settings, and a comparison of two scans.
-- **App M10, Test everything and release (version 1.0):** a full test, signed Mac and Linux downloads, and the finished usage guide.
+- **App M10, Test everything and release (version 1.0):** a full test, signed Mac and Linux downloads, and the finished PDF guide.
 
 **Part 1B: AWS milestones**
 
@@ -61,6 +61,7 @@ The terminal tool scans from the user’s own computer and keeps the results the
 - 1 January 2027: three sections with their own milestones. First the terminal tool for applications, then the terminal tool for AWS, then the web dashboard. Each one is finished and tested before the next.
 - 1 January 2027: compared our plan with every feature of Prowler’s terminal tool, and added ten features (59 to 68). Ferrobreach should win at protecting web applications and their path into AWS. It will not try to copy Prowler’s number of cloud checks.
 - 1 January 2027: you approved the plan. Claude now writes all the code and explains it in plain English. The base code goes on main, and each milestone comes as a pull request into the branch before it.
+- 1 January 2027: three PDF guides with screenshots, one for each part: applications, AWS and the web dashboard. They are kept in the docs folder.
 
 **Open question for you**
 
@@ -597,7 +598,7 @@ Each milestone ends with something you can run. I stop after each one, and the n
 
 ### App M3. Fixes and results (branch `m3`), version 0.1
 
-- **Build:** fix cards for every App M2 check, the first version of the terminal viewer (severity bars, findings, filters and fixes), the HTML results page, `fix`, `verify`, reports in JSON, SARIF and CSV, and the repair report.
+- **Build:** fix cards for every App M2 check, the first version of the terminal viewer (severity bars, findings, filters and fixes), the HTML results page, `fix`, `verify`, reports in JSON, SARIF and CSV, the repair report, and the first PDF guide.
 - **You learn:** traits, templates, and how to explain a risk to someone who is not technical.
 - **Done when:** someone without a security background opens the HTML page and can say what the worst problem is and how to fix it. You also repair one lab weakness using only its fix card, and `verify` shows before and after.
 
@@ -641,7 +642,7 @@ Each milestone ends with something you can run. I stop after each one, and the n
 
 ### App M10. Test everything and release (branch `m10`), version 1.0
 
-- **Build:** signed downloads for Mac and Linux, Homebrew, a Docker image, a page for reporting a security problem in Ferrobreach, and the finished usage guide for applications.
+- **Build:** signed downloads for Mac and Linux, Homebrew, a Docker image, a page for reporting a security problem in Ferrobreach, and the finished PDF guide for applications.
 - **You learn:** testing a whole product, and releasing software that strangers can trust.
 - **Done when:** the full test below passes, someone who has never seen the tool completes a first scan using only the guide, and you approve it.
 
@@ -696,7 +697,7 @@ This comes late on purpose. A tool that can change AWS is also a tool that can b
 
 ### AWS M6. Test everything and release (branch `aws-m6`), version 2.0
 
-- **Build:** Prowler import, export in the OCSF format, the public comparison, and the AWS part of the usage guide.
+- **Build:** Prowler import, export in the OCSF format, the public comparison, and the finished PDF guide for AWS.
 - **You learn:** comparing your work honestly with a well-known tool.
 - **Done when:** the full test from App M10 passes again with AWS included, every guided change was undone once, a second person has looked at the AWS permissions, and you approve it.
 
@@ -738,7 +739,7 @@ This part starts after AWS M6. The same rules apply: one milestone at a time, an
 
 ### Web M6. Go online (branch `web-m6`), version 1.0
 
-- **Build:** hosting, monitoring, backups, paid plans through a payment company, a privacy policy and terms. We never see or store a card number.
+- **Build:** hosting, monitoring, backups, paid plans through a payment company, a privacy policy, terms, and the finished PDF guide for the dashboard. We never see or store a card number.
 - **You learn:** running a real service, and answering for other people’s data.
 - **Done when:** the live site passes the security test again, and a test payment turns the paid plan on and off.
 
@@ -772,7 +773,7 @@ main   the finished terminal tool
 3. I merge `m1` into `main` and tag it, so `main` always holds the last approved version. Then `m2` starts from `m1`.
 4. If we find a mistake in an old milestone, we fix it there and merge it forward.
 
-You add the GitHub repository. I suggest a private one until App M10, then public. Before the API and dashboard go public, choose the licence for the API and dashboard: the current MIT licence would let anyone sell their own hosted copy.
+The GitHub repository is public, as you chose on 1 January 2027. So nothing private ever goes into it: no real targets, results, keys or client names. Before the API and dashboard go public, choose the licence for the API and dashboard: the current MIT licence would let anyone sell their own hosted copy.
 
 ### Documents in the repository
 
@@ -799,6 +800,20 @@ Each journal entry also has the same parts:
 ### Screenshots
 
 A small script opens the tool on the practice lab and takes every picture again. The guide therefore always matches the current version, and no real address or account appears in it. Parts 1A and 1B show the terminal and the HTML page. Website pictures start in Web M3.
+
+### The three PDF guides
+
+Each part gets one complete PDF guide. It explains in plain English how that part works, and shows every step with screenshots.
+
+| Guide | Part | First version | Finished in |
+| --- | --- | --- | --- |
+| `docs/guides/applications.pdf` | 1A, applications | App M3 | App M10 |
+| `docs/guides/aws.pdf` | 1B, AWS | AWS M1 | AWS M6 |
+| `docs/guides/web-dashboard.pdf` | 2, web dashboard | Web M4 | Web M6 |
+
+Each guide has the same chapters: what this part does, how it works inside, how to install it, the first scan or sign-in, every feature with a picture, how to read and fix a problem, what it can’t do, and what to do when something goes wrong.
+
+A script builds the PDFs from text files in the repository, and every later milestone updates them. The repository is public, so all pictures come from the practice lab. They never show a real system.
 
 ## Safety, testing and risks
 
