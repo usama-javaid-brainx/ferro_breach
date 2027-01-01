@@ -1,6 +1,7 @@
 # Build journal
 
-Every step of building Ferrobreach, in order and in plain English.
+Every step of building Ferrobreach, in order and in plain English. Steps 2 to 4
+are on branch `m1` until its pull request is merged.
 
 ## Step 1. The plan (31 December 2026)
 
@@ -18,3 +19,209 @@ problems, and fixes with an undo.
 realistic, and the plan says so.
 
 **Try it yourself.** Read [PLAN.md](PLAN.md).
+
+## Step 2. The safety gate (31 December 2026, branch `m1`)
+
+**What we wanted.** The tool must refuse everything without permission, before
+it can scan anything.
+
+**What we did.**
+
+1. Made two parts: `crates/core` decides, and `crates/app` is the command you
+   type.
+2. Wrote the scope gate, which reads `scope.toml` and hands out tickets.
+3. Added the three test levels, with `look` as the default.
+4. Added the speed limit, secret hiding and the activity log.
+5. Added the commands `init`, `check` and `log`.
+
+**Why this way.** We could check permission at the start of the program with
+one `if`. But someone can forget an `if` later. A ticket can't be forgotten,
+because the code does not compile without it.
+
+We chose TOML for the permission file because it allows comments. JSON does
+not.
+
+**What went wrong.**
+
+- A normal limit of five a second lets five requests leave together, and more
+  soon after. That can be almost ten in one second. We now give one turn every
+  200 milliseconds.
+- The first log printed line breaks from a target name. A tricky name could
+  have added a false line. All control characters are now removed.
+
+- We first used `chrono` for dates. `cargo audit` then warned that nobody
+  maintains it any more (RUSTSEC-2026-0543). A security tool should not start
+  on a library that gets no repairs, so we changed to `jiff`.
+
+**Try it yourself.** `cargo run -- init --lab`, then
+`cargo run -- check example.com`.
+
+## Step 3. The practice lab (31 December 2026, branch `m1`)
+
+**What we wanted.** Something weak that we are allowed to attack.
+
+**What we did.** Made a small weak site and a repaired copy, and added an open
+Redis, a pretend AWS account and OWASP Juice Shop.
+
+**Why this way.** The repaired copy shows false alarms. A scanner that
+complains about it is wrong.
+
+**What went wrong.** The usual ports 3000, 5000 and 6379 are often taken on a
+developer's Mac, so we moved them.
+
+**Try it yourself.** See [the lab page](../lab/README.md).
+
+## Step 4. A new plan for the dashboard (1 January 2027, branch `m1`)
+
+**What we wanted.** A terminal tool that people install, and a website that
+shows their findings. But nobody should be forced to send their weaknesses to
+us.
+
+**What we did.** We changed only the plan and the milestone numbers. No new
+part is built yet.
+
+1. Results stay on the user's computer. The tool works without an account.
+2. A user with a paid account can add `--push-to-cloud` and an API key to send
+   the findings to the website.
+3. The website will use React, with an API in Rust and a PostgreSQL database.
+4. The old M6 became two milestones, one for the API and push and one for the
+   website. M14 puts everything online.
+5. Free users can also see their findings as a visual screen inside the
+   terminal, with `ferrobreach view`. The first version comes in M3, and attack
+   paths join in M5.
+6. The results must be easy to understand without a security background. So M3
+   also makes one HTML page that opens in the browser, works offline and starts
+   with the worst problem and what to fix first.
+
+**Why this way.** The API in Rust can share code with the terminal tool. Nest
+would need the same rules written twice. We chose PostgreSQL and not MongoDB
+because users, scans and findings are closely linked, and because it can help
+to keep one customer's data away from another.
+
+**What went wrong.** The first plan had a dashboard only on your own computer,
+made without React. That did not fit the product we want.
+
+**Try it yourself.** Read [PLAN.md](PLAN.md).
+
+## Step 5. A security review of the plan (1 January 2027, branch `m1`)
+
+**What we wanted.** The real goal became clear: the owner's own app and cloud
+must be safe. So we tested the whole plan against that goal.
+
+**What we did.**
+
+1. Wrote [PROTECT-NOW.md](PROTECT-NOW.md), with steps that work today using
+   other tools. Attackers don't wait until our tool is ready.
+2. Moved code checks to M6 and alerts to M7. Moved the API to M10, the website
+   to M11 and guided AWS changes to M12.
+3. Planned the first look at the real website after M2 and the first read-only
+   scan of the real AWS account after M4. Each one needs a yes first.
+4. Added six features, such as "what was not checked" and proof of ownership.
+5. Wrote down what a scanner can't protect against.
+6. Added the working rules of a senior security engineer to `CLAUDE.md`.
+
+**Why this way.** In Verizon's 2026 report, 31% of breaches began with
+attackers using a software weakness. Finding old packages and leaked keys
+therefore helps more than a dashboard does.
+
+**What went wrong.** The old plan was built to compare well with Prowler and to
+look good in a portfolio. It would have scanned the real AWS account only in
+M9, and nobody had asked what protects it until then.
+
+**Try it yourself.** Start with step 1 in [PROTECT-NOW.md](PROTECT-NOW.md).
+
+## Step 6. Two parts, one after the other (1 January 2027, branch `m1`)
+
+**What we wanted.** Build the whole terminal tool first and test it well. Build
+the web dashboard after that, as its own piece of work.
+
+**What we did.** We divided the milestones into two lists:
+
+1. Part 1, the terminal tool: M1 to M11. The last one tests everything and
+   releases version 1.0.
+2. Part 2, the web dashboard: Web M1 to Web M6. Its branches are called
+   `web-m1`, `web-m2` and so on.
+
+The command `--push-to-cloud` moved to Web M2, because it can't be tested before
+the API exists. Guided AWS changes are now Terminal M10. Older steps in this
+journal still use the old numbers.
+
+**Why this way.** One finished thing is safer than two half-finished things. The
+terminal tool also protects the owner's own systems without the website.
+
+**What went wrong.** Two lists that both start at M1 are easy to mix up. So "M4"
+alone always means the terminal tool, and we write "Web M4" in full.
+
+**Try it yourself.** Read both lists at the top of [PLAN.md](PLAN.md).
+
+## Step 7. Applications first, then AWS (1 January 2027, branch `m1`)
+
+**What we wanted.** Finish the tool for web applications completely before we
+start with AWS. Also, be clear about which kinds of apps it can check.
+
+**What we did.**
+
+1. Divided the terminal tool into two sections: App M1 to App M10, and then
+   AWS M1 to AWS M6. The website stays last.
+2. Added framework checks for React, Next.js, Express, Rails, Laravel and Django
+   (App M5). The package check also covers gems and Composer.
+3. Solved the React problem. A React page is empty until a browser runs it, so
+   the page finder uses a real browser, an OpenAPI file or a recording (App M6).
+4. Divided the attack paths. Paths inside the app come in App M8, and paths from
+   the app into the cloud come in AWS M2.
+5. Added a monthly list to [PROTECT-NOW.md](PROTECT-NOW.md), because our own AWS
+   checks now come later.
+
+**Why this way.** One finished part is more useful than two half parts.
+
+**What went wrong.** The old plan would have read only the HTML of a page. It
+would have seen almost nothing in a React app and could have said "no problems".
+
+**Try it yourself.** Read "How the application tool works" in
+[PLAN.md](PLAN.md).
+
+## Step 8. Compared with Prowler's terminal tool (1 January 2027, branch `m1`)
+
+**What we wanted.** Check that our terminal tool has everything that Prowler's
+terminal tool has, and more.
+
+**What we did.**
+
+1. Read the options and guides of Prowler's terminal tool, one by one.
+2. Found gaps and added ten features (59 to 68): choose checks, container
+   images, your own checks, GitHub settings, a repair report, compare two scans,
+   your own settings, several AWS accounts, secrets in AWS settings, and signs
+   of an attack.
+3. Added a table to [PLAN.md](PLAN.md) that says for each Prowler feature if we
+   are better, the same or smaller.
+
+**Why this way.** Prowler is strong at cloud settings. We win by protecting the
+web application and showing how a hole in it leads into AWS.
+
+**What went wrong.** The plan was not complete. It had no way to run only some
+checks, which is a basic feature. We also can't match Prowler's 662 AWS checks
+or its many clouds, so the plan says that openly.
+
+**Try it yourself.** Read "Ferrobreach against Prowler" in [PLAN.md](PLAN.md).
+
+## Step 9. The base code (1 January 2027, branch `main`)
+
+**What we wanted.** A clean start on `main`, so that each milestone can come as
+its own pull request.
+
+**What we did.**
+
+1. Moved the project into its own folder, `ferro_breach`, with its own Git
+   repository.
+2. Put only the base code on `main`: two empty parts that build, the rules for
+   the code, the plan, and the script that runs all checks.
+3. Added a GitHub Action that runs the same checks on every pull request. It can
+   read the code and nothing else.
+4. Kept the safety gate, the lab and the lesson on `m1`.
+
+**Why this way.** A pull request shows only what is new. If everything was on
+`main` already, there would be nothing to review.
+
+**What went wrong.** Nothing yet.
+
+**Try it yourself.** `cargo run -- --help`, then `./scripts/check.sh`.
