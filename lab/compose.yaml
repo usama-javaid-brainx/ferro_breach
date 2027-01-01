@@ -32,7 +32,7 @@ services:
     command: ["redis-server", "--protected-mode", "no", "--save", ""]
     ports: ["127.0.0.1:16379:6379"]
 
-  # OWASP Juice Shop, a full practice shop. Used from milestone 7.
+  # OWASP Juice Shop, a full practice shop. Used from milestone 8.
   juice-shop:
     image: bkimminich/juice-shop:v20.5.0
     ports: ["127.0.0.1:3001:3000"]

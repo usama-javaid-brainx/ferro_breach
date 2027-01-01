@@ -4,7 +4,7 @@ Ferrobreach finds weaknesses in web apps and AWS, shows how they join into one
 attack, and gives the fix for each one. It is written in Rust and runs on your
 own computer.
 
-**Status: milestone 1 of 12.** The safety gate works. There are no scans yet:
+**Status: milestone 1 of 14.** The safety gate works. There are no scans yet:
 those start in milestone 2.
 
 ![The gate allows the practice lab](docs/images/m1-allowed.png)

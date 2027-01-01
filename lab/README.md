@@ -15,7 +15,7 @@ docker compose -f lab/compose.yaml down
 | Safe app, the same site repaired | http://127.0.0.1:8082 | M2 |
 | Open Redis database | 127.0.0.1:16379 | M2 |
 | Pretend AWS (moto) | http://127.0.0.1:5001 | M4 |
-| OWASP Juice Shop | http://127.0.0.1:3001 | M7 |
+| OWASP Juice Shop | http://127.0.0.1:3001 | M8 |
 
 ## Mistakes planted in the weak app
 

@@ -26,9 +26,9 @@ pub enum Level {
     /// Only look: normal requests and read-only AWS calls.
     #[default]
     Look,
-    /// Also send test attacks that stop at proof (from milestone 7).
+    /// Also send test attacks that stop at proof (from milestone 8).
     Active,
-    /// Also change settings, one at a time, after a yes (from milestone 10).
+    /// Also change settings, one at a time, after a yes (from milestone 11).
     Fix,
 }
 

@@ -1,7 +1,7 @@
 # Threat model
 
 How could someone attack or misuse Ferrobreach, and what stops it? This page
-grows in M6, M7 and M10.
+grows in M6, M7, M8, M11 and M14.
 
 | What could go wrong | What stops it in M1 | What is left |
 | --- | --- | --- |

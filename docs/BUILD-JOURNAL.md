@@ -70,7 +70,34 @@ developer's Mac, so we moved them.
 
 **Try it yourself.** See [the lab page](../lab/README.md).
 
-## Step 4. Your three functions (waiting)
+## Step 4. A new plan for the dashboard (1 January 2027, branch `m1`)
+
+**What we wanted.** A terminal tool that people install, and a website that
+shows their findings. But nobody should be forced to send their weaknesses to
+us.
+
+**What we did.** We changed only the plan and the milestone numbers. No new
+part is built yet.
+
+1. Results stay on the user's computer. The tool works without an account.
+2. A user with a paid account can add `--push-to-cloud` and an API key to send
+   the findings to the website.
+3. The website will use React, with an API in Rust and a PostgreSQL database.
+4. The old M6 became M6 (API and push) and M7 (the website). The later
+   milestones moved up by one, and M14 puts everything online.
+
+**Why this way.** The API in Rust can share code with the terminal tool. Nest
+would need the same rules written twice. We chose PostgreSQL and not MongoDB
+because users, scans and findings are closely linked, and because it can help
+to keep one customer's data away from another.
+
+**What went wrong.** The first plan had a dashboard only on your own computer,
+made without React. That did not fit the product we want.
+
+**Try it yourself.** Read [PLAN.md](PLAN.md), and answer the two open questions
+near the top.
+
+## Step 5. Your three functions (waiting)
 
 Write them with [the M1 lesson](learn/m1.md). Then fill in this step yourself:
 what you did, what went wrong, and what you learned.

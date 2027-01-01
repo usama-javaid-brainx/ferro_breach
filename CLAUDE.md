@@ -17,7 +17,10 @@ everyday example for each new idea.
 ## Rules for the tool
 - Every target passes `scope.rs` first. Every check asks for a ticket.
 - No unsafe code. No `unwrap()` or `expect()` outside tests.
-- Only look by default. Active tests come in M7, changes in M10.
+- Only look by default. Active tests come in M8, changes in M11.
+- Results stay on the user's computer. Sending them online is always a choice
+  (`--push-to-cloud`, from M6). The website never gets AWS access and never
+  starts a scan.
 - Never show or save a secret.
 - No check without a tested fix, a weak example and a safe example.
 - "Proven" only when the tool saw it. Otherwise "possible".
