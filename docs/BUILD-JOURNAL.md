@@ -83,8 +83,8 @@ part is built yet.
 2. A user with a paid account can add `--push-to-cloud` and an API key to send
    the findings to the website.
 3. The website will use React, with an API in Rust and a PostgreSQL database.
-4. The old M6 became M6 (API and push) and M7 (the website). The later
-   milestones moved up by one, and M14 puts everything online.
+4. The old M6 became two milestones, one for the API and push and one for the
+   website. M14 puts everything online.
 5. Free users can also see their findings as a visual screen inside the
    terminal, with `ferrobreach view`. The first version comes in M3, and attack
    paths join in M5.
@@ -100,10 +100,36 @@ to keep one customer's data away from another.
 **What went wrong.** The first plan had a dashboard only on your own computer,
 made without React. That did not fit the product we want.
 
-**Try it yourself.** Read [PLAN.md](PLAN.md), and answer the open question near
-the top.
+**Try it yourself.** Read [PLAN.md](PLAN.md).
 
-## Step 5. Your three functions (waiting)
+## Step 5. A security review of the plan (1 January 2027, branch `m1`)
+
+**What we wanted.** The real goal became clear: the owner's own app and cloud
+must be safe. So we tested the whole plan against that goal.
+
+**What we did.**
+
+1. Wrote [PROTECT-NOW.md](PROTECT-NOW.md), with steps that work today using
+   other tools. Attackers don't wait until our tool is ready.
+2. Moved code checks to M6 and alerts to M7. Moved the API to M10, the website
+   to M11 and guided AWS changes to M12.
+3. Planned the first look at the real website after M2 and the first read-only
+   scan of the real AWS account after M4. Each one needs a yes first.
+4. Added six features, such as "what was not checked" and proof of ownership.
+5. Wrote down what a scanner can't protect against.
+6. Added the working rules of a senior security engineer to `CLAUDE.md`.
+
+**Why this way.** In Verizon's 2026 report, 31% of breaches began with
+attackers using a software weakness. Finding old packages and leaked keys
+therefore helps more than a dashboard does.
+
+**What went wrong.** The old plan was built to compare well with Prowler and to
+look good in a portfolio. It would have scanned the real AWS account only in
+M9, and nobody had asked what protects it until then.
+
+**Try it yourself.** Start with step 1 in [PROTECT-NOW.md](PROTECT-NOW.md).
+
+## Step 6. Your three functions (waiting)
 
 Write them with [the M1 lesson](learn/m1.md). Then fill in this step yourself:
 what you did, what went wrong, and what you learned.

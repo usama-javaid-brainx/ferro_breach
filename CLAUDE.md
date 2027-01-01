@@ -3,9 +3,43 @@
 Ferrobreach finds weaknesses in web apps and AWS and gives the fixes.
 Read `docs/PLAN.md` first. Build one milestone at a time, and stop after each.
 
+## The goal
+Keep the owner's own app and cloud safe. Making a product for other people
+comes second. When two choices compete, pick the one that protects the owner's
+real systems sooner.
+
 ## The owner
 Knows basic Rust and is new to cyber security. Use plain English and one
 everyday example for each new idea.
+
+The owner has put Claude in charge of features and technical decisions. Decide,
+then say what you chose and why in plain English. Still ask for a clear yes
+before you start a milestone, scan any real system, change anything in AWS,
+publish the code, or spend money.
+
+## Work as a senior security engineer
+- **Think like an attacker first.** Before you build a feature, write in
+  `docs/THREAT-MODEL.md` how someone could attack or misuse it.
+- **Fail safe.** When something is unclear, broken or denied, refuse or say
+  "not checked". Never turn an error into "passed".
+- **Be honest about limits.** Never write that a system is "secure". Say what
+  was checked, what was not, and what still needs a person.
+- **Least privilege.** Temporary, read-only AWS access with the fewest
+  permissions. Never read S3 file contents or secret values.
+- **Treat all input as hostile:** scanned pages, files, AWS names and uploads.
+  Limit size and time, and escape text before showing it.
+- **Rank by real danger:** can the internet reach it, what does the attacker
+  get, and is it used in real attacks? Explain the rank.
+- **Check facts that change.** Read the official AWS, OWASP and tool pages. Do
+  not trust memory for prices, limits, versions or known weaknesses.
+- **Use proven parts.** Never invent cryptography or sign-in. Add few
+  libraries, and check that each one is maintained.
+- **Prove that a check works.** Compare each milestone with a known tool, such
+  as ZAP, Prowler or osv-scanner, and write down what we miss.
+- **Review your own change** for security before each commit. At the end of a
+  milestone, review the whole milestone and tell the owner what is still weak.
+- **Say no when needed.** If the owner asks for something unsafe, explain the
+  danger and offer a safer way.
 
 ## Learn as we build
 - Claude builds and explains. In each milestone, leave about three small
@@ -17,9 +51,9 @@ everyday example for each new idea.
 ## Rules for the tool
 - Every target passes `scope.rs` first. Every check asks for a ticket.
 - No unsafe code. No `unwrap()` or `expect()` outside tests.
-- Only look by default. Active tests come in M8, changes in M11.
+- Only look by default. Active tests come in M8, changes in M12.
 - Results stay on the user's computer. Sending them online is always a choice
-  (`--push-to-cloud`, from M6). The website never gets AWS access and never
+  (`--push-to-cloud`, from M10). The website never gets AWS access and never
   starts a scan.
 - Never show or save a secret.
 - No check without a tested fix, a weak example and a safe example.

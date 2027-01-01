@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | `look` | Normal requests and read-only AWS calls | M2 |
 | `active` | Also test attacks that stop at proof | M8 |
-| `fix` | Also changes, one at a time, after your yes | M11 |
+| `fix` | Also changes, one at a time, after your yes | M12 |
 
 **Everyday example.** A house inspector may look at the lock, try the lock, or
 change the lock. You decide which one.

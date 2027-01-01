@@ -2,7 +2,7 @@
 
 Ferrobreach finds weaknesses in web apps and AWS, shows how they join into one
 attack, and gives the fix for each one. It is written in Rust and runs on your
-own computer.
+own computer. Its first job is to help keep its owner's own app and cloud safe.
 
 **Status: milestone 1 of 14.** The safety gate works. There are no scans yet:
 those start in milestone 2.
@@ -35,6 +35,7 @@ If `check my-lab` says that the permission has ended, exercise 1 of the
 
 | I want to | Read |
 | --- | --- |
+| Protect my app and cloud today, before this tool is ready | [Protect now](docs/PROTECT-NOW.md) |
 | Use the tool | [Usage guide](docs/USAGE-GUIDE.md) |
 | Know how one feature works | [Feature pages](docs/features/) |
 | See how it was built, step by step | [Build journal](docs/BUILD-JOURNAL.md) |
