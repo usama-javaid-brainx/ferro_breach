@@ -69,6 +69,13 @@ publish the code, or spend money.
 Run `./scripts/check.sh`. Update the feature page, `docs/BUILD-JOURNAL.md` and
 `docs/USAGE-GUIDE.md` together with the code.
 
+Each part also gets one PDF guide in `docs/guides/`, built by a script from text
+files: applications (from App M3), AWS (from AWS M1) and the web dashboard (from
+Web M4). Later milestones keep them up to date.
+
+The repository is public. Never commit real targets, scan results, keys, client
+names or pictures of a real system. Pictures come from the practice lab only.
+
 ## Branches
 `main` holds the base code and every approved milestone. `m1` is App M1 and
 starts from `main`, `m2` is App M2 and starts from `m1`, and so on. `aws-m1`
