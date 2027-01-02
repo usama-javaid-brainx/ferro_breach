@@ -20,6 +20,12 @@ const shots = [
   ["m1-allowed", [["check", "my-lab"]]],
   ["m1-refused", [["check", "example.com"], ["check", "my-lab", "--level", "active"]]],
   ["m1-log", [["log"]]],
+  // These need the practice lab.
+  ["m2-checks", [["checks"]]],
+  ["m2-scan", [["scan", "my-lab", "--ports", "8081,16379"]]],
+  ["m2-safe", [["scan", "my-lab", "--ports", "8082"]]],
+  ["m2-choose", [["scan", "my-lab", "--only", "https", "--severity", "high"]]],
+  ["m2-log", [["log", "--last", "6"]]],
 ];
 
 const escape = (t) => t.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
@@ -30,7 +36,7 @@ for (const [name, commands] of shots) {
   const text = commands.map((words) => {
     const run = spawnSync(program, words, { cwd: folder, encoding: "utf8" });
     if (run.error) throw run.error;
-    return `<b>$ ferrobreach ${words.join(" ")}</b>\n${escape(run.stdout + run.stderr)}`;
+    return `<b>$ ferrobreach ${words.join(" ")}</b>\n${escape(run.stderr + run.stdout)}`;
   }).join("\n");
   await page.setContent(`<style>
     body { margin: 0; background: #1b1d23; }

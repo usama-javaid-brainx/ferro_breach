@@ -1,0 +1,5 @@
+title = "The app shows its debug page to everyone"
+group = "files"
+severity = "high"
+why = "Debug pages show code, settings and sometimes passwords."
+fix = "Turn debug off on the live app: APP_DEBUG=false in Laravel, DEBUG = False in Django, RAILS_ENV=production in Rails."

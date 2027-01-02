@@ -27,3 +27,7 @@ jobs:
         run: cargo install cargo-audit --locked
       - name: Format, mistakes, tests and weak packages
         run: ./scripts/check.sh
+      - name: Scan the practice lab
+        run: |
+          docker compose -f lab/compose.yaml up -d --wait weak-app safe-app weak-https open-redis
+          cargo test -p ferrobreach --test command -- --ignored

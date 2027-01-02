@@ -1,0 +1,5 @@
+title = "Any website can read data of a logged-in visitor"
+group = "headers"
+severity = "high"
+why = "The server repeats every foreign address in its CORS answer and also allows cookies."
+fix = "Keep a fixed list of your own addresses, and send Access-Control-Allow-Origin only for those."

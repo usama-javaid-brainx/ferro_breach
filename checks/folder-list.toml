@@ -1,0 +1,5 @@
+title = "A folder shows all its files"
+group = "files"
+severity = "medium"
+why = "Visitors can find files that were never meant to be seen."
+fix = "Turn the list off. In Nginx: autoindex off; In Apache: Options -Indexes"

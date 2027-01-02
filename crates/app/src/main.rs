@@ -1,6 +1,7 @@
 //! The `ferrobreach` command.
 
 mod init;
+mod scan;
 
 use std::error::Error;
 use std::path::PathBuf;
@@ -9,6 +10,7 @@ use std::process::ExitCode;
 use clap::{Parser, Subcommand, ValueEnum};
 use ferrobreach_core::SAFETY_RULE;
 use ferrobreach_core::activity::ActivityLog;
+use ferrobreach_core::checklist::{Severity, Wish};
 use ferrobreach_core::scope::{Level, Scope};
 use jiff::{Timestamp, ZonedDateTime};
 
@@ -46,6 +48,25 @@ enum Command {
         #[arg(long, value_enum, default_value = "look")]
         level: LevelChoice,
     },
+    /// List every check
+    Checks,
+    /// Look at a target from outside. Attacks nothing and changes nothing
+    Scan {
+        /// A target name or a host from your scope file
+        target: String,
+        /// Run only these checks or groups, such as: cookies,private-file
+        #[arg(long, value_delimiter = ',')]
+        only: Vec<String>,
+        /// Leave out these checks or groups
+        #[arg(long, value_delimiter = ',')]
+        skip: Vec<String>,
+        /// Run only checks that are at least this bad
+        #[arg(long, value_enum)]
+        severity: Option<SeverityChoice>,
+        /// Look only at these ports, such as: 443,8080
+        #[arg(long, value_delimiter = ',')]
+        ports: Vec<u16>,
+    },
     /// Show what Ferrobreach did, newest first
     Log {
         /// How many lines to show
@@ -64,6 +85,25 @@ enum LevelChoice {
     Fix,
 }
 
+#[derive(Clone, Copy, ValueEnum)]
+enum SeverityChoice {
+    Low,
+    Medium,
+    High,
+    Critical,
+}
+
+impl From<SeverityChoice> for Severity {
+    fn from(choice: SeverityChoice) -> Severity {
+        match choice {
+            SeverityChoice::Low => Severity::Low,
+            SeverityChoice::Medium => Severity::Medium,
+            SeverityChoice::High => Severity::High,
+            SeverityChoice::Critical => Severity::Critical,
+        }
+    }
+}
+
 impl From<LevelChoice> for Level {
     fn from(choice: LevelChoice) -> Level {
         match choice {
@@ -79,6 +119,21 @@ fn main() -> ExitCode {
     let done = match &cli.command {
         Command::Init { lab } => init::run(&cli.scope, *lab),
         Command::Check { target, level } => check(&cli, target, (*level).into()),
+        Command::Checks => scan::show_checks(),
+        Command::Scan {
+            target,
+            only,
+            skip,
+            severity,
+            ports,
+        } => {
+            let wish = Wish {
+                only: only.clone(),
+                skip: skip.clone(),
+                at_least: severity.map(Severity::from),
+            };
+            scan::run(&cli.scope, &cli.data, target, ports, &wish)
+        }
         Command::Log { last } => show_log(&cli, *last),
     };
     match done {

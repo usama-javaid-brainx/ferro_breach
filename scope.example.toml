@@ -8,6 +8,7 @@ expires = "2027-03-31"                     # the last day that is allowed
 name = "my-shop"                # the short name you type
 level = "look"                  # look, active or fix. See docs/features/test-levels.md
 hosts = ["shop.example", "api.shop.example"]   # exact names. No https://, ports or *
+# ports = [443]              # optional: look only at these ports
 aws_accounts = ["123456789012"]
 
 # Add more [[target]] blocks for more apps.

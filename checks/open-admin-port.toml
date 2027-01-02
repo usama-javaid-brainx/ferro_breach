@@ -1,0 +1,5 @@
+title = "A port for administrators is open"
+group = "ports"
+severity = "medium"
+why = "Remote login and control ports are attacked with stolen and guessed passwords."
+fix = "Allow the port only through a VPN, AWS Session Manager or your own address. Turn off Telnet, FTP and an open Docker port completely."

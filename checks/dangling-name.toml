@@ -1,0 +1,5 @@
+title = "A DNS name points to something that is gone"
+group = "dns"
+severity = "high"
+why = "Someone else may be able to claim the missing place and show their own page under your name."
+fix = "Delete the DNS record, or create the missing service again."

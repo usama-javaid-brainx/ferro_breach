@@ -1,0 +1,5 @@
+title = "The HTTPS certificate ends soon"
+group = "https"
+severity = "medium"
+why = "After that day every visitor sees a warning, and apps stop working."
+fix = "Renew it now, and find out why the automatic renewal did not run."

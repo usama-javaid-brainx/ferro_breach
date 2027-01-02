@@ -14,6 +14,8 @@ struct Answers {
     name: String,
     hosts: Vec<String>,
     accounts: Vec<String>,
+    /// Empty means every port.
+    ports: Vec<u16>,
     expires: Date,
 }
 
@@ -57,9 +59,12 @@ fn lab_answers(today: Date) -> Answers {
     Answers {
         owner: "Me, for my own practice lab".to_string(),
         name: "my-lab".to_string(),
-        hosts: vec!["localhost".to_string(), "127.0.0.1".to_string()],
+        hosts: vec!["127.0.0.1".to_string()],
         // The pretend AWS account of moto always has this number.
         accounts: vec!["123456789012".to_string()],
+        // The weak app, the safe app and the open Redis of the lab. Nothing else on
+        // your computer.
+        ports: vec![8081, 8082, 8444, 16379],
         expires: in_days(today, 90),
     }
 }
@@ -102,6 +107,7 @@ fn ask(
         name,
         hosts: split(&hosts),
         accounts: split(&accounts),
+        ports: Vec::new(),
         expires,
     })
 }
@@ -118,6 +124,11 @@ fn split(text: &str) -> Vec<String> {
 }
 
 fn write_scope(a: &Answers) -> String {
+    let ports = if a.ports.is_empty() {
+        "# ports = [443]   # without this line, every port may be looked at".to_string()
+    } else {
+        format!("ports = {:?}", a.ports)
+    };
     format!(
         "# Your written permission. Ferrobreach tests only what is in this file.\n\
          owner = {owner:?}\n\
@@ -128,6 +139,7 @@ fn write_scope(a: &Answers) -> String {
          # look = only look, active = also test attacks, fix = also change settings\n\
          level = \"look\"\n\
          hosts = {hosts:?}\n\
+         {ports}\n\
          aws_accounts = {accounts:?}\n",
         owner = a.owner,
         expires = a.expires,

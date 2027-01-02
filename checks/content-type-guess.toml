@@ -1,0 +1,5 @@
+title = "Browsers may guess the type of a file"
+group = "headers"
+severity = "low"
+why = "A file that a user uploaded could then run as a script."
+fix = "Send X-Content-Type-Options: nosniff with every answer."

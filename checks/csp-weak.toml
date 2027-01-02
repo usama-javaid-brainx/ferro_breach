@@ -1,0 +1,5 @@
+title = "The Content-Security-Policy allows too much"
+group = "headers"
+severity = "low"
+why = "With unsafe-inline or * for scripts, the policy does not stop a foreign script."
+fix = "Remove unsafe-inline and * from script-src. Use a nonce or a hash for the scripts you need."

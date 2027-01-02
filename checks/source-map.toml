@@ -1,0 +1,5 @@
+title = "The original source code can be downloaded"
+group = "javascript"
+severity = "low"
+why = "A source map shows your original code and comments, which makes an attack easier."
+fix = "Don't upload .map files to the live site. In Vite: build.sourcemap = false"

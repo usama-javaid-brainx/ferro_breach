@@ -26,6 +26,15 @@ services:
       - ./safe-app/nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - ./safe-app/site:/site:ro
 
+  # A site with an expired certificate and very old HTTPS versions.
+  weak-https:
+    image: nginx:1.31.11-alpine
+    ports: ["127.0.0.1:8444:443"]
+    volumes:
+      - ./weak-https/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./weak-https/practice.crt:/etc/nginx/practice.crt:ro
+      - ./weak-https/practice.key:/etc/nginx/practice.key:ro
+
   # A database without a password.
   open-redis:
     image: redis:8.12.2-alpine

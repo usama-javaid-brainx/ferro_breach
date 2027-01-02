@@ -486,7 +486,7 @@ A key can only add findings to its own account. It can’t read anything, so a s
 ### Folder layout
 
 ```text
-cyber_security/
+ferro_breach/
   README.md            what it is, install, first scan
   scope.example.toml   a sample permission file
   crates/
