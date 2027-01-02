@@ -289,3 +289,38 @@ Nobody has used it on a real website yet.
 
 **Try it yourself.** Start the lab, then `cargo run -- scan my-lab`. Read the
 [App M2 lesson](learn/m2.md).
+
+## Step 12. App M3, fixes and results (2 January 2027, branch `m3`), version 0.1
+
+**What we wanted.** Someone without a security background opens the page, sees
+the worst problem, and knows how to fix it. And after the fix, the tool proves it.
+
+**What we did.**
+
+1. Saved the results in one private file. Each problem keeps its number.
+2. Wrote a full fix card for all 27 checks, for the technologies people use.
+3. Added `fix`, `verify`, `view`, `report` and `delete`.
+4. Made the results page for the browser, and CSV, JSON and SARIF files. The
+   SARIF file passes the official schema.
+5. Made the repair report, and the first PDF guide.
+
+**Why this way.** The terminal and the page use the same data, the same words and
+the same colours. People can use the one they like.
+
+**What went wrong.**
+
+- The first idea for "fixed" was: the problem is not in the new scan. That is
+  wrong when the page is down, or when no link leads there any more. Now the tool
+  always visits the same place again.
+- Our three cookie cards for Nginx worked alone, but not together. The test
+  found it.
+- The first list showed the same problem in two different places of the list.
+
+**What is still weak.** Nobody outside the project has read the page yet, so "easy
+to understand" is our opinion. The fixes for Rails, Laravel, Django, Express and
+Next.js come from the official guides and were not run in a real app. The tool
+still does not log in. One small library, `basic-toml`, is no longer maintained. It
+comes with askama, our page maker, and works only while the tool is being built.
+It never sees a scanned site. We look at it again in App M4.
+
+**Try it yourself.** Usage guide, steps 12 to 15.

@@ -3,3 +3,55 @@ group = "headers"
 severity = "high"
 why = "The server repeats every foreign address in its CORS answer and also allows cookies."
 fix = "Keep a fixed list of your own addresses, and send Access-Control-Allow-Origin only for those."
+breaks = "Another website of yours that is not in the list can't read the data any more."
+undo = "Add the missing address to the list."
+test = "curl -sI -H 'Origin: https://stranger.invalid' ADDRESS must not show that name in Access-Control-Allow-Origin."
+
+[words]
+"CORS" = "The rule that says which other websites may read answers from your site."
+
+[[how]]
+with = "Node (Express)"
+do = "Use the cors package with a fixed list. Never use origin: true together with credentials."
+code = '''
+app.use(cors({
+  origin: ["https://app.YOUR-SITE"],
+  credentials: true,
+}));
+'''
+
+[[how]]
+with = "Nginx"
+do = "Do not copy $http_origin into the answer. Write the one address that may read it."
+code = '''
+add_header Access-Control-Allow-Origin "https://app.YOUR-SITE" always;
+add_header Access-Control-Allow-Credentials true always;
+add_header Vary Origin always;
+'''
+
+[[how]]
+with = "Rails"
+do = "Change config/initializers/cors.rb (gem rack-cors)."
+code = '''
+allow do
+  origins "https://app.YOUR-SITE"
+  resource "/api/*", headers: :any, methods: [:get, :post], credentials: true
+end
+'''
+
+[[how]]
+with = "Laravel"
+do = "Change config/cors.php."
+code = '''
+'allowed_origins' => ['https://app.YOUR-SITE'],
+'allowed_origins_patterns' => [],
+'supports_credentials' => true,
+'''
+
+[[how]]
+with = "Django"
+do = "Change settings.py (package django-cors-headers). Remove CORS_ALLOW_ALL_ORIGINS."
+code = '''
+CORS_ALLOWED_ORIGINS = ["https://app.YOUR-SITE"]
+CORS_ALLOW_CREDENTIALS = True
+'''

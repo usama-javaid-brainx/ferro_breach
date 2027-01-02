@@ -3,3 +3,56 @@ group = "headers"
 severity = "medium"
 why = "An attacker can put your page invisibly over a false one, so a visitor clicks a button without knowing (clickjacking)."
 fix = "Add frame-ancestors 'none' (or 'self') to the Content-Security-Policy. X-Frame-Options: DENY does the same for old browsers."
+breaks = "Your pages can't be shown inside other websites any more, for example in a partner portal."
+undo = "Add the address of the partner to frame-ancestors, or remove the header."
+test = "curl -sI https://YOUR-SITE/ | grep -iE 'frame-ancestors|x-frame-options'"
+
+[words]
+"Clickjacking" = "The visitor thinks they click on a game, but the click lands on your invisible page."
+
+[[how]]
+with = "Nginx"
+do = "Put this inside server { }. A location with its own add_header does not use this one, so repeat it there."
+code = '''
+add_header X-Frame-Options "SAMEORIGIN" always;
+'''
+
+[[how]]
+with = "Apache"
+do = "Put this in the site file. It needs mod_headers."
+code = '''
+Header always set X-Frame-Options "SAMEORIGIN"
+'''
+
+[[how]]
+with = "Node (Express)"
+do = "Helmet sends it by itself."
+code = '''
+npm install helmet
+
+const helmet = require("helmet");
+app.use(helmet());
+'''
+
+[[how]]
+with = "Django"
+do = "Check that XFrameOptionsMiddleware is in MIDDLEWARE in settings.py."
+code = '''
+X_FRAME_OPTIONS = "DENY"
+'''
+
+[[how]]
+with = "Rails"
+do = "Rails sends it by itself. Look for code that removes it, such as headers.delete."
+
+[[how]]
+with = "Next.js"
+do = "Add this to next.config.js."
+code = '''
+async headers() {
+  return [{
+    source: "/:path*",
+    headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }],
+  }];
+}
+'''

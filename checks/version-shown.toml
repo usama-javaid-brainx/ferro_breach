@@ -3,3 +3,42 @@ group = "headers"
 severity = "low"
 why = "An attacker can look up the known weaknesses of that version."
 fix = "Hide it. In Nginx: server_tokens off; In Express: app.disable('x-powered-by'). Also keep the software updated."
+breaks = "Nothing."
+undo = "Remove the line and reload."
+test = "curl -sI https://YOUR-SITE/ | grep -iE 'server|powered'"
+
+[[how]]
+with = "Nginx"
+do = "Put this inside http { } or server { }."
+code = '''
+server_tokens off;
+'''
+
+[[how]]
+with = "Apache"
+do = "Put this in the main settings."
+code = '''
+ServerTokens Prod
+ServerSignature Off
+'''
+
+[[how]]
+with = "Node (Express)"
+do = "One line after const app = express()."
+code = '''
+app.disable("x-powered-by");
+'''
+
+[[how]]
+with = "Next.js"
+do = "Add this to next.config.js."
+code = '''
+poweredByHeader: false,
+'''
+
+[[how]]
+with = "PHP"
+do = "Change php.ini."
+code = '''
+expose_php = Off
+'''

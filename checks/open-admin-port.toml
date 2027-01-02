@@ -3,3 +3,32 @@ group = "ports"
 severity = "medium"
 why = "Remote login and control ports are attacked with stolen and guessed passwords."
 fix = "Allow the port only through a VPN, AWS Session Manager or your own address. Turn off Telnet, FTP and an open Docker port completely."
+breaks = "You can lock yourself out. Keep one session open while you test the new way in."
+undo = "Add the old rule again in the firewall."
+test = "From another network, this must fail: nc -vz YOUR-HOST PORT"
+
+[words]
+"SSH" = "A way to control a server from far away with typed commands."
+
+[[how]]
+with = "Linux firewall (ufw)"
+do = "Allow SSH only from your own fixed address."
+code = '''
+sudo ufw allow from YOUR-ADDRESS to any port 22 proto tcp
+sudo ufw delete allow 22/tcp
+'''
+
+[[how]]
+with = "AWS"
+do = "Use Session Manager to reach the server. Then delete the rule for port 22 from the security group."
+code = '''
+aws ssm start-session --target INSTANCE-ID
+'''
+
+[[how]]
+with = "SSH"
+do = "If the port must stay open, allow only keys and no passwords. Change /etc/ssh/sshd_config, then reload."
+code = '''
+PasswordAuthentication no
+PermitRootLogin no
+'''

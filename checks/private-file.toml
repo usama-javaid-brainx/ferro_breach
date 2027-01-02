@@ -3,3 +3,48 @@ group = "files"
 severity = "high"
 why = "Files such as .env, .git and backups hold passwords and source code."
 fix = "Remove the file from the public folder, block names that start with a dot, and replace every password that was in it."
+breaks = "Nothing, unless a program of yours really reads the file over the web."
+undo = "Remove the rule and reload. Keep the new passwords."
+test = "curl -sI https://YOUR-SITE/.env must show 404 or 403."
+
+[words]
+".env" = "A small text file where many apps keep their passwords and keys."
+".git" = "The folder with the whole history of the source code."
+
+[[how]]
+with = "First, on every server"
+do = "Someone may already have the file. Change every password and key in it. Look in the access log for who asked for it."
+code = '''
+grep '/.env' /var/log/nginx/access.log
+'''
+
+[[how]]
+with = "Nginx"
+do = "Put this inside server { }. It hides all names that start with a dot."
+code = '''
+location ~ /\.(?!well-known) { return 404; }
+'''
+
+[[how]]
+with = "Apache"
+do = "Put this in the site file."
+code = '''
+RedirectMatch 404 "/\.(?!well-known)"
+'''
+
+[[how]]
+with = "Laravel"
+do = "The web server must serve only the folder public, never the whole project."
+code = '''
+root /var/www/app/public;
+'''
+
+[[how]]
+with = "Docker"
+do = "Keep private files out of the image. Write this in .dockerignore."
+code = '''
+.env*
+.git
+*.sql
+*.zip
+'''

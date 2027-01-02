@@ -275,12 +275,28 @@ async fn check_names(
     if !wildcard {
         names.extend(COMMON.iter().map(|word| format!("{word}.{domain}")));
     }
+    for check in ["dangling-name", "unlisted-subdomain"] {
+        let end = format!(".{domain}");
+        names.extend(
+            results
+                .known(check)
+                .into_iter()
+                .filter(|n| n.ends_with(&end)),
+        );
+    }
     let looks = join_all(names.iter().map(|name| look_at(dns, name))).await;
 
     let listed = |name: &str| visitor.tickets().iter().any(|t| t.name() == name);
     let mut failed = None;
     let (mut dangling, mut unlisted) = (false, false);
     for (name, look) in names.iter().zip(looks) {
+        if matches!(look, Ok(Look::Lives | Look::Nothing)) {
+            results.now_fine("dangling-name", name);
+        }
+        // Gone, or it is in the scope file now. Both are fine.
+        if !wildcard && (matches!(look, Ok(Look::Nothing)) || listed(name)) {
+            results.now_fine("unlisted-subdomain", name);
+        }
         match look {
             Err(why) => failed = Some(why),
             Ok(Look::PointsToNothing(goal)) => {

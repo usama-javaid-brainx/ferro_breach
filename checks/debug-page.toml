@@ -3,3 +3,52 @@ group = "files"
 severity = "high"
 why = "Debug pages show code, settings and sometimes passwords."
 fix = "Turn debug off on the live app: APP_DEBUG=false in Laravel, DEBUG = False in Django, RAILS_ENV=production in Rails."
+breaks = "You no longer see errors in the browser. Read them in the log of the app."
+undo = "Never switch it on again on a live site. Use a copy for tests."
+test = "Open https://YOUR-SITE/this-does-not-exist. There must be no code on the page."
+
+[[how]]
+with = "Laravel"
+do = "Change .env on the server."
+code = '''
+APP_ENV=production
+APP_DEBUG=false
+
+php artisan config:clear
+'''
+
+[[how]]
+with = "Django"
+do = "Change settings.py."
+code = '''
+DEBUG = False
+ALLOWED_HOSTS = ["YOUR-SITE"]
+'''
+
+[[how]]
+with = "Rails"
+do = "Start the app in production mode."
+code = '''
+RAILS_ENV=production
+'''
+
+[[how]]
+with = "Flask"
+do = "Never use debug=True or flask run on a live site. Use a real server."
+code = '''
+gunicorn app:app
+'''
+
+[[how]]
+with = "PHP"
+do = "Delete the file that calls phpinfo()."
+code = '''
+rm phpinfo.php
+'''
+
+[[how]]
+with = "Spring Boot"
+do = "Change application.properties."
+code = '''
+management.endpoints.web.exposure.include=health
+'''

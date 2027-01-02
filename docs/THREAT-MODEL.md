@@ -16,7 +16,13 @@ grows with every milestone that adds a new danger.
 | A name points into a private network, or to the address that gives a cloud server its keys | The scan refuses private addresses, unless the same address is also in `scope.toml`. The key address (169.254.169.254) is always refused | Rare networks that hide a private address inside a public IPv6 one |
 | A redirect sends the tool to another website | The gate is asked again before every request, also after a redirect. A test proves it | None known |
 | A harmless link deletes or buys something | Only GET. Links with a `?` or words such as `delete` and `logout` stay closed | A site that changes things behind a link with an innocent name |
-| Someone reads the saved results | Results folder is private, and no secrets are saved | App M3 must protect the results file and old reports |
+| Someone reads the saved results | The results file and every report can be opened only by your user. Secrets are never saved. `ferrobreach delete` removes the results of a target | Backups, and anyone who uses your account |
+| A report lands in Git or is sent to the wrong person | Reports go to the private `.ferrobreach` folder, and the tool warns each time. An existing file is never replaced | A person who sends it anyway |
+| A scanned site hides a script in its text to attack you through the report | All text is escaped. The page also allows only its own script, by its fingerprint (CSP), and loads nothing from the internet | A mistake in the browser |
+| A scanned site hides a formula in the CSV file | Cells that begin with `=`, `+`, `-` or `@` get a `'` in front | Programs that ignore the `'` |
+| A scanned site turns text around to fake an address | Signs that change the reading direction are removed in the terminal | Letters that only look the same |
+| A problem looks repaired, but it is not | Only a fresh look at exactly the same place closes a problem. Errors, silence and a skipped check never do | A closed port counts as fixed, also when the server was only switched off |
+| A fix breaks the site | Every card says what may break and how to undo it. Nothing is changed by the tool | A person who skips that part |
 | A failed check looks like a good result | Every chosen check must leave a result. Errors, a firewall (403) and silence become "not checked" | A firewall that gives false pages instead of a 403 |
 | "No problems" is understood as "safe" | Every scan ends with a sentence about its limits | People who do not read it |
 | A scanned site sends a harmful or endless answer | Limits for size, time, redirects and requests. Scripts are read but never run. Control characters are removed before printing | A mistake in a library that reads HTML or certificates |

@@ -5,8 +5,8 @@ use regex::RegexSet;
 use scraper::{Html, Selector};
 use url::Url;
 
-use crate::Site;
 use crate::visit::{Answer, Ask, Visitor};
+use crate::{Site, known_on};
 
 const BOTH: [&str; 2] = ["secret-in-javascript", "source-map"];
 const MOST_SCRIPTS: usize = 20;
@@ -84,7 +84,10 @@ pub async fn check(visitor: &Visitor<'_>, site: &Site, pages: &[Answer], results
     let mut found_key = false;
     let mut found_map = false;
     let mut failed = None;
-    let mut scripts: Vec<Url> = Vec::new();
+    // Places with an old problem come first, also when no page links to them now.
+    let mut scripts = known_on(site, "secret-in-javascript", results);
+    scripts.retain(|known| !pages.iter().any(|p| p.is_html() && p.url == *known));
+    let old_scripts = scripts.clone();
 
     for page in pages.iter().filter(|p| p.is_html()) {
         let (links, inline) = scripts_of(page);
@@ -99,6 +102,7 @@ pub async fn check(visitor: &Visitor<'_>, site: &Site, pages: &[Answer], results
     if scripts.len() > MOST_SCRIPTS {
         failed = Some(format!("I read only the first {MOST_SCRIPTS} scripts"));
     }
+    let mut maps = known_on(site, "source-map", results);
     for script in scripts.iter().take(MOST_SCRIPTS) {
         let ask = Ask {
             most_bytes: SCRIPT_SIZE,
@@ -106,7 +110,14 @@ pub async fn check(visitor: &Visitor<'_>, site: &Site, pages: &[Answer], results
         };
         let file = match visitor.get(script, &ask).await {
             Ok(file) if file.status.is_success() => file,
-            Ok(_) => continue,
+            Ok(answer) => {
+                if answer.status.is_client_error() {
+                    results.now_fine("secret-in-javascript", script.as_str());
+                } else if old_scripts.contains(script) {
+                    failed = Some(format!("{} gave no clear answer", script.path()));
+                }
+                continue;
+            }
             Err(why) => {
                 failed = Some(why.to_string());
                 continue;
@@ -120,13 +131,24 @@ pub async fn check(visitor: &Visitor<'_>, site: &Site, pages: &[Answer], results
         if results.wants(&["source-map"])
             && let Some(map) = map_address(&file.url, &text)
             && map.origin() == site.url.origin()
-            && let Ok(answer) = visitor.get(&map, &Ask::PEEK).await
-            && answer.status.is_success()
-            && is_source_map(&answer.text())
+            && !maps.contains(&map)
         {
-            found_map = true;
-            let saw = "anyone can download this source map";
-            results.problem("source-map", map.as_str(), saw, Certainty::Proven);
+            maps.push(map);
+        }
+    }
+    for map in &maps {
+        let place = map.as_str();
+        match visitor.get(map, &Ask::PEEK).await {
+            Ok(answer) if answer.status.is_server_error() => {
+                failed = Some(format!("{} gave an error", map.path()));
+            }
+            Ok(answer) if answer.status.is_success() && is_source_map(&answer.text()) => {
+                found_map = true;
+                let saw = "anyone can download this source map";
+                results.problem("source-map", place, saw, Certainty::Proven);
+            }
+            Ok(_) => results.now_fine("source-map", place),
+            Err(why) => failed = Some(why.to_string()),
         }
     }
     for (check, found) in BOTH.into_iter().zip([found_key, found_map]) {
@@ -157,12 +179,24 @@ fn scripts_of(page: &Answer) -> (Vec<Url>, String) {
 
 fn report_keys(text: &str, place: &str, results: &mut Results) -> bool {
     let found = keys_in(text);
-    for (what, certainty) in &found {
-        // Say what kind of key and where, but never show it.
-        let saw = format!("it holds {what}. I did not test if the key still works");
-        results.problem("secret-in-javascript", place, &saw, *certainty);
+    if found.is_empty() {
+        results.now_fine("secret-in-javascript", place);
+        return false;
     }
-    !found.is_empty()
+    // Say what kind of key and where, but never show it.
+    let kinds: Vec<&str> = found.iter().map(|(what, _)| *what).collect();
+    let saw = format!(
+        "it holds {}. I did not test if the key still works",
+        kinds.join(" and ")
+    );
+    let proven = found.iter().any(|(_, c)| *c == Certainty::Proven);
+    let certainty = if proven {
+        Certainty::Proven
+    } else {
+        Certainty::Possible
+    };
+    results.problem("secret-in-javascript", place, &saw, certainty);
+    true
 }
 
 fn keys_in(text: &str) -> Vec<(&'static str, Certainty)> {

@@ -147,6 +147,8 @@ impl AllowedAccount {
 /// All tickets for one target.
 #[derive(Debug, PartialEq)]
 pub struct Tickets {
+    /// The name of the target, also when somebody asked for one of its hosts.
+    pub target: String,
     pub hosts: Vec<AllowedHost>,
     pub accounts: Vec<AllowedAccount>,
 }
@@ -185,6 +187,7 @@ impl Scope {
         if let Some(target) = self.targets.iter().find(|t| t.name == asked) {
             target.check_level(wanted)?;
             return Ok(Tickets {
+                target: target.name.clone(),
                 hosts: target
                     .hosts
                     .iter()
@@ -202,6 +205,7 @@ impl Scope {
             if target.hosts.iter().any(|h| tidy_host(h) == host) {
                 target.check_level(wanted)?;
                 return Ok(Tickets {
+                    target: target.name.clone(),
                     hosts: vec![target.host_ticket(&host, wanted)],
                     accounts: vec![],
                 });
@@ -209,6 +213,7 @@ impl Scope {
             if target.aws_accounts.iter().any(|a| a == asked) {
                 target.check_level(wanted)?;
                 return Ok(Tickets {
+                    target: target.name.clone(),
                     hosts: vec![],
                     accounts: vec![account_ticket(asked, wanted)],
                 });

@@ -3,3 +3,56 @@ group = "headers"
 severity = "medium"
 why = "Without the Strict-Transport-Security header, the first visit can be redirected to a false site."
 fix = "Send Strict-Transport-Security: max-age=31536000 when every page works with HTTPS. Start with a short time."
+breaks = "Every page must work with HTTPS. Browsers remember the rule, so a broken certificate locks visitors out."
+undo = "Send max-age=0. Each browser forgets the rule on its next visit."
+test = "curl -sI https://YOUR-SITE/ | grep -i strict-transport"
+
+[words]
+"HSTS" = "A note to the browser: always use HTTPS for this site, also if someone types http."
+
+[[how]]
+with = "Nginx"
+do = "Start with five minutes. When all works, use 31536000 (one year)."
+code = '''
+add_header Strict-Transport-Security "max-age=300" always;
+'''
+
+[[how]]
+with = "Apache"
+do = "Start with five minutes. It needs mod_headers."
+code = '''
+Header always set Strict-Transport-Security "max-age=300"
+'''
+
+[[how]]
+with = "Node (Express)"
+do = "Helmet sends it with one year. Start shorter."
+code = '''
+app.use(helmet({ strictTransportSecurity: { maxAge: 300 } }));
+'''
+
+[[how]]
+with = "Rails"
+do = "This redirects to HTTPS too."
+code = '''
+config.force_ssl = true
+'''
+
+[[how]]
+with = "Django"
+do = "Change settings.py."
+code = '''
+SECURE_HSTS_SECONDS = 300
+'''
+
+[[how]]
+with = "Next.js"
+do = "Add this to next.config.js."
+code = '''
+async headers() {
+  return [{
+    source: "/:path*",
+    headers: [{ key: "Strict-Transport-Security", value: "max-age=300" }],
+  }];
+}
+'''

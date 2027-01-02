@@ -3,3 +3,24 @@ group = "https"
 severity = "high"
 why = "Browsers show a warning. Visitors who learn to ignore it can't see a real attack any more."
 fix = "Install a certificate for this exact name from a public authority, with the whole chain, and renew it automatically."
+breaks = "Nothing, if the new certificate has the same name."
+undo = "Put the old certificate files back and reload. It stays broken, so better repair the new one."
+test = "Open the site in a private browser window. There must be no warning."
+
+[words]
+"Certificate" = "The passport of a website. An office that browsers trust signs it."
+
+[[how]]
+with = "Let's Encrypt"
+do = "Get a certificate for every name that visitors use, with and without www."
+code = '''
+sudo certbot --nginx -d YOUR-SITE -d www.YOUR-SITE
+'''
+
+[[how]]
+with = "Nginx"
+do = "Use the file with the whole chain, not only your own certificate. A missing part works in some browsers and fails in others."
+code = '''
+ssl_certificate     /etc/letsencrypt/live/YOUR-SITE/fullchain.pem;
+ssl_certificate_key /etc/letsencrypt/live/YOUR-SITE/privkey.pem;
+'''

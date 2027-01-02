@@ -69,11 +69,21 @@ pub async fn check(visitor: &Visitor<'_>, host: &AllowedHost, results: &mut Resu
         judge(visitor, host, check, known, &answers, results);
     }
 
+    // No answer counts as closed only if other ports answered. Otherwise the
+    // whole computer may be away.
+    let awake = answers.iter().any(|(_, answer)| answer.is_ok());
+    for (port, answer) in &answers {
+        if *answer == Ok(false) || (answer.is_err() && awake) {
+            results.now_fine("redis-no-password", &format!("{}:{port}", host.name()));
+        }
+    }
+
     let mut sites = Vec::new();
     for port in open {
         let known = DATABASES.iter().chain(&ADMIN).any(|(p, _)| *p == port);
         if !known && let Some(site) = find_site(visitor, host, port).await {
             sites.push(site);
+            results.now_fine("redis-no-password", &format!("{}:{port}", host.name()));
             continue;
         }
         // Redis is often moved to another port, so unknown ports are asked too.
@@ -116,6 +126,9 @@ fn judge(
             let saw = format!("port {port} is open, normally {service}");
             let place = format!("{name}:{port}");
             results.problem(check, &place, &saw, Certainty::Proven);
+        } else {
+            // Other ports answered, so this one is closed or behind a firewall.
+            results.now_fine(check, &format!("{name}:{port}"));
         }
     }
     if !asked {
@@ -128,7 +141,9 @@ fn judge(
 /// `PING` changes nothing. A Redis with a password answers with an error.
 async fn check_redis(visitor: &Visitor<'_>, host: &AllowedHost, port: u16, results: &mut Results) {
     let place = format!("{}:{port}", host.name());
+    let unclear = "the port is open, but it gave no clear answer";
     let Ok(Some(mut stream)) = visitor.connect(host, port).await else {
+        results.not_checked("redis-no-password", &place, unclear);
         return;
     };
     let mut answer = [0; 7];
@@ -137,6 +152,10 @@ async fn check_redis(visitor: &Visitor<'_>, host: &AllowedHost, port: u16, resul
         stream.read_exact(&mut answer).await
     };
     if !matches!(timeout(Duration::from_secs(3), talk).await, Ok(Ok(_))) {
+        // Most ports that stay silent are no Redis. Only an old problem is unclear.
+        if results.known("redis-no-password").contains(&place) {
+            results.not_checked("redis-no-password", &place, unclear);
+        }
         return;
     }
     if &answer == b"+PONG\r\n" {
@@ -144,5 +163,7 @@ async fn check_redis(visitor: &Visitor<'_>, host: &AllowedHost, port: u16, resul
         results.problem("redis-no-password", &place, saw, Certainty::Proven);
     } else if answer.starts_with(b"-NOAUTH") || answer.starts_with(b"-DENIED") {
         results.passed("redis-no-password", &place);
+    } else {
+        results.now_fine("redis-no-password", &place);
     }
 }

@@ -3,3 +3,30 @@ group = "dns"
 severity = "medium"
 why = "DMARC tells other mail servers to refuse false email. Without it, or with p=none, they may accept it."
 fix = "Add a TXT record at _dmarc with p=none and a report address, read the reports, then change it to quarantine and reject."
+breaks = "With reject, real email from a badly configured service is lost. So go in steps and read the reports."
+undo = "Change p back to none."
+test = "dig +short TXT _dmarc.YOUR-DOMAIN"
+
+[words]
+"DMARC" = "A public rule that tells other mail servers what to do with false email in your name."
+
+[[how]]
+with = "Step 1, watch for some weeks"
+do = "Add a TXT record with the name _dmarc. The reports show who sends in your name."
+code = '''
+v=DMARC1; p=none; rua=mailto:dmarc@YOUR-DOMAIN
+'''
+
+[[how]]
+with = "Step 2, false email goes to spam"
+do = "When all your real services pass."
+code = '''
+v=DMARC1; p=quarantine; rua=mailto:dmarc@YOUR-DOMAIN
+'''
+
+[[how]]
+with = "Step 3, false email is refused"
+do = "The goal."
+code = '''
+v=DMARC1; p=reject; rua=mailto:dmarc@YOUR-DOMAIN
+'''

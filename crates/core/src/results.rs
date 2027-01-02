@@ -40,6 +40,8 @@ pub struct CheckResult {
 pub struct Results {
     chosen: HashSet<&'static str>,
     list: Vec<CheckResult>,
+    /// Places with a problem in an earlier scan: check and place.
+    known: Vec<(&'static str, String)>,
 }
 
 impl Results {
@@ -47,6 +49,28 @@ impl Results {
         Results {
             chosen: chosen.iter().copied().collect(),
             list: Vec::new(),
+            known: Vec::new(),
+        }
+    }
+
+    /// Earlier problems. Each check looks at these places again, because only
+    /// a fresh look can tell that a problem is gone. Silence proves nothing.
+    pub fn with_known(mut self, known: Vec<(&'static str, String)>) -> Results {
+        self.known = known;
+        self
+    }
+
+    pub fn known(&self, check: &str) -> Vec<String> {
+        let of_check = self.known.iter().filter(|(c, _)| *c == check);
+        of_check.map(|(_, place)| place.clone()).collect()
+    }
+
+    /// The check looked at exactly this place and it was fine. Kept only when
+    /// the place had a problem before, so that the list stays short.
+    pub fn now_fine(&mut self, check: &'static str, place: &str) {
+        let place = safe_target(place);
+        if self.known.iter().any(|(c, p)| *c == check && *p == place) {
+            self.passed(check, &place);
         }
     }
 

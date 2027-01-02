@@ -4,12 +4,13 @@ Ferrobreach finds weaknesses in web apps and AWS, shows how they join into one
 attack, and gives the fix for each one. It is written in Rust and runs on your
 own computer. Its first job is to help keep its owner's own app and cloud safe.
 
-**Status: App M2.** It looks at your site from outside with 27 checks: open
-ports, HTTPS, headers, cookies, private files, public JavaScript and DNS. It does
-not log in or attack yet, and results are not saved yet. We first finish the tool for web applications (App M1 to App M10),
+**Status: App M3, version 0.1.** It looks at your site from outside with 27
+checks, saves the results on your computer, explains each problem with an exact
+fix, and checks again after you repaired it. It does not log in or attack yet.
+We first finish the tool for web applications (App M1 to App M10),
 then add AWS (AWS M1 to AWS M6), and build an optional web dashboard last.
 
-![A scan of the weak practice site](docs/images/m2-scan.png)
+![The results page in the browser](docs/images/m3-report.png)
 
 ## Try it
 
@@ -21,6 +22,10 @@ cargo run -- check my-lab         # may I test this?
 cargo run -- check example.com    # refused: it is not in your scope file
 docker compose -f lab/compose.yaml up -d --wait    # start the practice lab
 cargo run -- scan my-lab          # look for weaknesses
+cargo run -- report --open        # see them in your browser
+cargo run -- view                 # or in a screen in the terminal
+cargo run -- fix FB-001           # how to repair one
+cargo run -- verify FB-001        # is it really repaired?
 cargo run -- log                  # what did the tool do?
 ```
 
@@ -37,10 +42,11 @@ cargo run -- log                  # what did the tool do?
 | I want to | Read |
 | --- | --- |
 | Protect my app and cloud today, before this tool is ready | [Protect now](docs/PROTECT-NOW.md) |
+| Read everything in one PDF, with pictures | [Guide for applications](docs/guides/applications.pdf) |
 | Use the tool | [Usage guide](docs/USAGE-GUIDE.md) |
 | Know how one feature works | [Feature pages](docs/features/) |
 | See how it was built, step by step | [Build journal](docs/BUILD-JOURNAL.md) |
-| Understand the code | Lessons: [App M1](docs/learn/m1.md), [App M2](docs/learn/m2.md) |
+| Understand the code | Lessons: [App M1](docs/learn/m1.md), [App M2](docs/learn/m2.md), [App M3](docs/learn/m3.md) |
 | Compare it with another tool | [Ferrobreach and ZAP on the lab](docs/compare/zap-m2.md) |
 | Know what comes next | [Plan](docs/PLAN.md) |
 | Know how the tool itself could be attacked | [Threat model](docs/THREAT-MODEL.md) |

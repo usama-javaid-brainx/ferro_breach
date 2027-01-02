@@ -3,3 +3,17 @@ group = "dns"
 severity = "high"
 why = "Someone else may be able to claim the missing place and show their own page under your name."
 fix = "Delete the DNS record, or create the missing service again."
+breaks = "Nothing. The name does not work now either."
+undo = "Add the DNS record again."
+test = "dig YOUR-NAME must give no CNAME."
+
+[words]
+"CNAME" = "A DNS record that says: this name is only another name for that one."
+
+[[how]]
+with = "Your DNS provider"
+do = "First find out who made it and if it is still needed. If not, delete the CNAME record."
+
+[[how]]
+with = "AWS"
+do = "If it points to an S3 website or CloudFront, delete the record before you delete the service next time."

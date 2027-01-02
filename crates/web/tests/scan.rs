@@ -73,6 +73,17 @@ fn outside() -> Outside {
 }
 
 async fn scan(host: &str, ports: &[u16], only: &[&str], outside: &Outside) -> (Scan, Vec<String>) {
+    scan_again(host, ports, only, outside, Vec::new()).await
+}
+
+/// `known` are the problems of an earlier scan.
+async fn scan_again(
+    host: &str,
+    ports: &[u16],
+    only: &[&str],
+    outside: &Outside,
+    known: Vec<(&'static str, String)>,
+) -> (Scan, Vec<String>) {
     let text = format!(
         "owner = \"T\"\nexpires = \"2099-01-01\"\n[[target]]\nname = \"t\"\nhosts = [{host:?}]\n\
          ports = {ports:?}"
@@ -91,9 +102,18 @@ async fn scan(host: &str, ports: &[u16], only: &[&str], outside: &Outside) -> (S
         lines.borrow_mut().push(format!("{what} {place}"));
         Ok(())
     };
-    let scan = ferrobreach_web::scan("t", tickets, &chosen, &checklist, outside, &log, &|_| {})
-        .await
-        .unwrap();
+    let scan = ferrobreach_web::scan(
+        "t",
+        tickets,
+        &chosen,
+        known,
+        &checklist,
+        outside,
+        &log,
+        &|_| {},
+    )
+    .await
+    .unwrap();
     (scan, lines.into_inner())
 }
 
@@ -343,4 +363,108 @@ async fn silence_from_the_dns_is_not_a_result() {
     world.dns = Some(Dns::at(silent.local_addr().unwrap()).unwrap());
     let (scan, _) = scan("shop.example", &[443], &["spf-missing"], &world).await;
     assert_eq!(of(&scan.results, "spf-missing"), ["not checked"]);
+}
+
+/// Results about exactly one place.
+fn at(scan: &Scan, check: &str, place: &str) -> Vec<&'static str> {
+    let mut here = scan.results.clone();
+    here.retain(|r| r.place == place);
+    of(&here, check)
+}
+
+#[tokio::test]
+async fn old_problems_are_looked_at_again_even_without_a_link() {
+    // The home page links to nothing. Two old problems are still there and two
+    // are gone.
+    let page: Page = |request| {
+        let path = request.split(' ').nth(1).unwrap_or_default();
+        let key = format!("-----BEGIN {}-----", "PRIVATE KEY");
+        match path {
+            "/" => html("<html></html>"),
+            "/old.js" => answer("200 OK", "", &key),
+            "/old.js.map" => answer("200 OK", "", "{\"version\":3}"),
+            "/fixed.js" => answer("200 OK", "", "x()"),
+            _ => answer("404 Not Found", "", ""),
+        }
+    };
+    let port = website(page, None).await;
+    let url = |path: &str| format!("http://127.0.0.1:{port}{path}");
+    let known = vec![
+        ("secret-in-javascript", url("/old.js")),
+        ("secret-in-javascript", url("/fixed.js")),
+        ("source-map", url("/old.js.map")),
+        ("source-map", url("/gone.js.map")),
+    ];
+    let world = outside();
+    let (scan, _) = scan_again("127.0.0.1", &[port], &["javascript"], &world, known).await;
+    for (check, path, expected) in [
+        ("secret-in-javascript", "/old.js", "problem"),
+        ("secret-in-javascript", "/fixed.js", "passed"),
+        ("source-map", "/old.js.map", "problem"),
+        ("source-map", "/gone.js.map", "passed"),
+    ] {
+        assert_eq!(at(&scan, check, &url(path)), [expected], "{path}");
+    }
+}
+
+#[tokio::test]
+async fn one_repaired_file_is_seen_while_another_stays_open() {
+    let page: Page = |request| match request.split(' ').nth(1) {
+        Some("/") => html(""),
+        Some("/.git/HEAD") => answer("200 OK", "", "ref: refs/heads/main"),
+        _ => answer("404 Not Found", "", ""),
+    };
+    let port = website(page, None).await;
+    let url = |path: &str| format!("http://127.0.0.1:{port}{path}");
+    let known = vec![
+        ("private-file", url("/.env")),
+        ("private-file", url("/.git/HEAD")),
+    ];
+    let world = outside();
+    let (scan, _) = scan_again("127.0.0.1", &[port], &["private-file"], &world, known).await;
+    assert_eq!(at(&scan, "private-file", &url("/.env")), ["passed"]);
+    assert_eq!(at(&scan, "private-file", &url("/.git/HEAD")), ["problem"]);
+}
+
+#[tokio::test]
+async fn a_broken_server_does_not_look_repaired() {
+    let page: Page = |request| match request.split(' ').nth(1) {
+        Some("/") => html(""),
+        _ => answer("500 Internal Server Error", "", ""),
+    };
+    let port = website(page, None).await;
+    let url = |path: &str| format!("http://127.0.0.1:{port}{path}");
+    let known = vec![
+        ("private-file", url("/.env")),
+        ("source-map", url("/app.js.map")),
+        ("secret-in-javascript", url("/app.js")),
+        ("cors-open", url("/api")),
+    ];
+    let checks = known.clone();
+    let world = outside();
+    let only = ["files", "javascript", "cors-open"];
+    let (scan, _) = scan_again("127.0.0.1", &[port], &only, &world, known).await;
+    for (check, place) in checks {
+        let here = at(&scan, check, &place);
+        assert!(!here.contains(&"passed"), "{check}: {here:?}");
+    }
+}
+
+#[tokio::test]
+async fn an_old_dns_problem_is_asked_again() {
+    let mut world = outside();
+    world.dns = Some(Dns::at(dns_server().await).unwrap());
+    let known = vec![
+        ("dangling-name", "rare-name.shop.example".to_string()),
+        ("unlisted-subdomain", "staging.shop.example".to_string()),
+    ];
+    let (scan, _) = scan_again("shop.example", &[443], &["dns"], &world, known).await;
+    assert_eq!(
+        at(&scan, "dangling-name", "rare-name.shop.example"),
+        ["passed"]
+    );
+    assert_eq!(
+        at(&scan, "unlisted-subdomain", "staging.shop.example"),
+        ["problem"]
+    );
 }

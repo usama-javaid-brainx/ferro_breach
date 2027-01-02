@@ -3,3 +3,38 @@ group = "https"
 severity = "medium"
 why = "A visitor who types the address without https stays on the unprotected version."
 fix = "Answer every HTTP request with a 301 redirect to the same address with https."
+breaks = "A program that sends data to the http address may not follow the redirect."
+undo = "Remove the redirect and reload the server."
+test = "curl -sI http://YOUR-SITE/ must show 301 and a Location that begins with https."
+
+[[how]]
+with = "Nginx"
+do = "Use this as the only block for port 80."
+code = '''
+server {
+    listen 80;
+    server_name YOUR-SITE;
+    return 301 https://$host$request_uri;
+}
+'''
+
+[[how]]
+with = "Apache"
+do = "Put this in the block for port 80."
+code = '''
+Redirect permanent "/" "https://YOUR-SITE/"
+'''
+
+[[how]]
+with = "Rails"
+do = "Change config/environments/production.rb. It also makes cookies Secure and sends HSTS."
+code = '''
+config.force_ssl = true
+'''
+
+[[how]]
+with = "Django"
+do = "Change settings.py. Behind a load balancer, first read about SECURE_PROXY_SSL_HEADER, or you get an endless redirect."
+code = '''
+SECURE_SSL_REDIRECT = True
+'''

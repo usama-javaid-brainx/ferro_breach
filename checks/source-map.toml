@@ -3,3 +3,30 @@ group = "javascript"
 severity = "low"
 why = "A source map shows your original code and comments, which makes an attack easier."
 fix = "Don't upload .map files to the live site. In Vite: build.sourcemap = false"
+breaks = "Error messages from visitors are harder to read. Send the maps only to your error service."
+undo = "Switch source maps on again and build."
+test = "curl -sI https://YOUR-SITE/app.js.map must show 404."
+
+[words]
+"Source map" = "A file that turns packed JavaScript back into the code that you wrote."
+
+[[how]]
+with = "React (Vite)"
+do = "Change vite.config.js and build again. Delete old .map files from the server."
+code = '''
+build: { sourcemap: false }
+'''
+
+[[how]]
+with = "Next.js"
+do = "This is off by default. Remove the line if it is true."
+code = '''
+productionBrowserSourceMaps: false,
+'''
+
+[[how]]
+with = "Nginx"
+do = "Or block them on the server."
+code = '''
+location ~ \.map$ { return 404; }
+'''

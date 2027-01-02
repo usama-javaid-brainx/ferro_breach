@@ -1,7 +1,7 @@
 # Usage guide
 
-This guide grows with every milestone. Now you can set your permission, ask the
-gate, and look at a website from outside.
+This guide grows with every milestone. Now you can set your permission, look at a
+website from outside, and repair what you find.
 
 From the project folder, write `cargo run --` where the pictures say
 `ferrobreach`.
@@ -74,13 +74,14 @@ cargo run -- checks
 cargo run -- scan my-lab --ports 8081,16379
 ```
 
-![13 problems on the weak site](images/m2-scan.png)
+![14 problems on the weak site](images/m2-scan.png)
 
 How to read it:
 
 - The worst problems come first. Start at the top.
 - **proven** means the tool saw it. **possible** means a person must look.
-- **Fix** is the shortest way to repair it. Longer fixes come in App M3.
+- **FB-001** is the number of a problem. It keeps this number for ever.
+- **Fix** is the short version. `ferrobreach fix` shows all steps.
 - **NOT CHECKED** is as important as the problems. Nobody looked there.
 
 ## 8. Scan the repaired site
@@ -117,6 +118,82 @@ shows them with the name `Ferrobreach`.
 
 ![the log shows each request](images/m2-log.png)
 
+## 12. Read the results in your browser
+
+```sh
+cargo run -- report --open
+```
+
+![the results page](images/m3-report.png)
+
+Start at "Fix this first". Click a problem to open it, and choose your
+technology, such as Nginx or Rails. The page works offline, on a phone and in
+dark mode. To get a PDF, print it and choose "Save as PDF".
+
+It is saved in `.ferrobreach/reports`. Use `--output FILE` for another place.
+
+## 13. Or stay in the terminal
+
+```sh
+cargo run -- view
+```
+
+![the visual screen](images/m3-view.png)
+
+| Key | What it does |
+| --- | --- |
+| Up, Down | Choose a problem |
+| Enter | Open the whole fix, and go back |
+| f | Show only one severity |
+| / | Search |
+| r | Show the repaired problems |
+| q | Leave |
+
+## 14. Repair a problem and prove it
+
+Try it on the lab. Your number may be different.
+
+1. `cargo run -- fix FB-004 --for nginx` shows the exact fix.
+
+   ![the fix card](images/m3-fix.png)
+
+2. Open `lab/weak-app/nginx.conf`. Put the line `add_header ...` below
+   `root /site;`.
+3. Run `docker compose -f lab/compose.yaml restart weak-app`.
+4. `cargo run -- verify FB-004` looks at exactly this place again.
+
+   ![before and after](images/m3-verify.png)
+
+`verify` has three answers: fixed, still open, and not checked. "Not checked"
+changes nothing, because silence is no proof.
+
+Put the lab back with `git checkout lab/weak-app/nginx.conf` and the same
+restart.
+
+## 15. Show what you repaired
+
+```sh
+cargo run -- report --repaired --open
+```
+
+![the repair report](images/m3-repaired.png)
+
+## 16. Use the results in other programs
+
+```sh
+cargo run -- report --format csv      # a spreadsheet
+cargo run -- report --format json     # your own programs
+cargo run -- report --format sarif    # GitHub and code editors
+```
+
+## 17. Delete old results
+
+```sh
+cargo run -- delete my-lab
+```
+
+Reports that you made are separate files. Delete them yourself.
+
 ## When something goes wrong
 
 | Message | What to do |
@@ -129,4 +206,7 @@ shows them with the name `Ferrobreach`.
 | `your scope file does not allow these ports` | Change `ports` in `scope.toml`, or leave out `--ports` |
 | `points to the private address` | Right for a test server? Then add that address to `hosts` too |
 | `the server asked us to slow down` | Wait some minutes, then scan again with fewer checks |
+| `there are no results yet` | Run a scan first. Results belong to the folder where you ran it |
+| `is no longer in your scope file` | `verify` needs the same permission as the scan. Add the host or port again |
+| `I can't open a browser here` | Open the file yourself. The line above shows where it is |
 | `port is already allocated` when the lab starts | Another program uses that port. Stop it, or change the first port number in `lab/compose.yaml` |

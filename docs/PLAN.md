@@ -523,6 +523,7 @@ ferrobreach accept FB-012                 accept a risk, with a reason and an en
 ferrobreach report --open                 make the HTML page and open it in the browser
 ferrobreach report --repaired             make the repair report
 ferrobreach report --format csv           make a spreadsheet (also json and sarif)
+ferrobreach delete my-lab                 delete the saved results of a target
 
 Added in Web M2, optional, with a paid account:
 ferrobreach scan my-lab --push-to-cloud   scan, then send the findings
