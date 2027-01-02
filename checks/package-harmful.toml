@@ -1,0 +1,36 @@
+title = "A package was made to attack you"
+group = "packages"
+severity = "critical"
+why = "Somebody published it to steal keys or to take over computers. It often runs already while it is installed."
+fix = "Disconnect the computers where it was installed, remove the package, and replace every key that was on them."
+breaks = "Your app loses what the package did. Often the name was only a typing mistake for a real package."
+undo = "Never install it again. Check the spelling of the name you wanted."
+test = "Scan again, and look in the lock file for the name."
+
+[words]
+"Lock file" = "The exact list of every package and version that your app uses."
+"CVE" = "A worldwide number for one known weakness, so that everyone means the same one."
+
+[[how]]
+with = "First, always"
+do = "Treat each computer and build server that installed it as taken over. Replace its keys: Git, npm, cloud, databases. Then set it up again."
+
+[[how]]
+with = "npm"
+do = "Remove it. Then install without letting packages run their own programs."
+code = '''
+npm uninstall PACKAGE
+rm -rf node_modules
+npm ci --ignore-scripts
+'''
+
+[[how]]
+with = "Other languages"
+do = "Delete it from the list of packages and from the lock file, delete the folder with installed packages, and install again."
+
+[[how]]
+with = "Stop the next one"
+do = "Wait some days before you use a brand-new version. Most harmful ones are found in that time. In pnpm it is this setting in pnpm-workspace.yaml, in minutes."
+code = '''
+minimumReleaseAge: 4320
+'''

@@ -9,6 +9,9 @@ name = "my-shop"                # the short name you type
 level = "look"                  # look, active or fix. See docs/features/test-levels.md
 hosts = ["shop.example", "api.shop.example"]   # exact names. No https://, ports or *
 # ports = [443]              # optional: look only at these ports
+code = ["../my-shop"]          # optional: folders with your code. They are only read
+# skip_code = ["old-website"]  # optional: folders inside the code that you leave out
+images = ["my-shop:latest"]    # optional: Docker images on this computer
 aws_accounts = ["123456789012"]
 
 # Add more [[target]] blocks for more apps.

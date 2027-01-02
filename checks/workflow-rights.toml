@@ -1,0 +1,30 @@
+title = "A GitHub workflow may have too many rights"
+group = "workflows"
+severity = "medium"
+why = "If one step is hacked, it can change your code, your releases and your packages."
+fix = "Write down which rights the workflow needs. Most need only reading."
+breaks = "A step that writes something fails with \"Resource not accessible by integration\". Give that one job the right it needs."
+undo = "Remove the lines."
+test = "Open a run on GitHub, and look at GITHUB_TOKEN Permissions under Set up job."
+
+[[how]]
+with = "For the whole file"
+do = "Put it above jobs."
+code = '''
+permissions:
+  contents: read
+'''
+
+[[how]]
+with = "One job needs more"
+do = "Give it only to that job."
+code = '''
+jobs:
+  release:
+    permissions:
+      contents: write
+'''
+
+[[how]]
+with = "The whole project"
+do = "On GitHub, under Settings, Actions, General, Workflow permissions, choose read."

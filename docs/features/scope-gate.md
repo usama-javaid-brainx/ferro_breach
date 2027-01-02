@@ -1,6 +1,6 @@
 # Scope gate
 
-**What it does.** It refuses every website and AWS account that is not in
+**What it does.** It refuses every website, code folder, image and AWS account that is not in
 `scope.toml`, and everything after the last day of the permission.
 
 **Everyday example.** A cinema. Only the ticket office can print a ticket, and
@@ -14,6 +14,14 @@ not compile. One test proves this.
 
 The gate also refuses a file with a mistake: a misspelled word, a `*`, a whole
 network, a web address instead of a name, or the same host twice.
+
+For code it gives an `AllowedFolder`, and for a Docker image an `AllowedImage`:
+
+```toml
+code = ["../my-shop"]
+skip_code = ["old-website"]
+images = ["my-shop:latest"]
+```
 
 The optional line `ports = [443, 8080]` allows only these ports of a target.
 

@@ -1,0 +1,27 @@
+title = "A Docker build runs a download without a check"
+group = "docker"
+severity = "medium"
+why = "If the other website is hacked, its program runs in your build and ends up in your app."
+fix = "Fix the version and compare the fingerprint of the file, or install it from the normal package source."
+breaks = "The build stops when the file changes. That is the idea. Then look at the new version and write its fingerprint."
+undo = "Put the old line back."
+test = "Build again. Then change one sign of the fingerprint: the build must stop."
+
+[words]
+"Fingerprint (SHA-256)" = "A long number made from a file. If one sign in the file changes, the number changes too."
+
+[[how]]
+with = "Dockerfile: ADD"
+do = "Docker can check the file itself."
+code = '''
+ADD --checksum=sha256:FINGERPRINT https://example.com/tool-1.2.3.tar.gz /tmp/tool.tar.gz
+'''
+
+[[how]]
+with = "Dockerfile: RUN"
+do = "Save the file, compare it, and only then run it."
+code = '''
+RUN curl -fsSLo /tmp/install.sh https://example.com/install-1.2.3.sh \
+ && echo "FINGERPRINT  /tmp/install.sh" | sha256sum -c - \
+ && sh /tmp/install.sh
+'''

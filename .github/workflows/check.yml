@@ -31,3 +31,19 @@ jobs:
         run: |
           docker compose -f lab/compose.yaml up -d --wait weak-app safe-app weak-https open-redis
           cargo test -p ferrobreach --test command -- --ignored
+
+  # Ferrobreach looks at its own pull requests.
+  gate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The gate compares two commits, so it needs the history.
+          fetch-depth: 0
+      - uses: ./
+        with:
+          # The practice mistakes are there on purpose.
+          skip: lab

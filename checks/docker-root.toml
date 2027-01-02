@@ -1,0 +1,42 @@
+title = "An app runs as root in its container"
+group = "docker"
+severity = "medium"
+why = "Who breaks into the app can change everything in the container, and has a better chance to get out of it."
+fix = "Give the app its own user with few rights."
+breaks = "The app can't write in its own folders, or open a port below 1024, until you allow it."
+undo = "Remove the USER line."
+test = "docker run --rm YOUR-IMAGE id -u must not show 0."
+
+[words]
+"root" = "The user that may do everything."
+
+[[how]]
+with = "Node"
+do = "The official image already has the user node."
+code = '''
+COPY --chown=node:node . .
+USER node
+'''
+
+[[how]]
+with = "Debian and Ubuntu images"
+do = "Make a user, and use it for the last steps."
+code = '''
+RUN useradd --system --uid 10001 --no-create-home app
+USER 10001
+'''
+
+[[how]]
+with = "Alpine images"
+do = "The same with other words."
+code = '''
+RUN adduser -S -D -H -u 10001 app
+USER 10001
+'''
+
+[[how]]
+with = "Nginx"
+do = "Use the version that runs without root. It listens on port 8080."
+code = '''
+FROM nginxinc/nginx-unprivileged:1.29-alpine
+'''

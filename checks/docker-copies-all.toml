@@ -1,0 +1,28 @@
+title = "A Docker build copies your whole folder"
+group = "docker"
+severity = "medium"
+why = "The file .env with your passwords and the whole Git history can end up in the image, for everyone who can download it."
+fix = "Write a .dockerignore file, or copy only the folders that the app needs."
+breaks = "The build misses a file that you left out by mistake. The message names it."
+undo = "Delete the line from .dockerignore."
+test = "docker run --rm YOUR-IMAGE ls -a must not show .env or .git."
+
+[[how]]
+with = ".dockerignore"
+do = "Put this file next to the Dockerfile."
+code = '''
+# .dockerignore
+.git
+.env*
+*.pem
+*.key
+node_modules
+'''
+
+[[how]]
+with = "Dockerfile"
+do = "Or name what you need."
+code = '''
+COPY package.json package-lock.json ./
+COPY src ./src
+'''

@@ -1,0 +1,29 @@
+title = "Everyone can open the status page of the server"
+group = "server"
+severity = "medium"
+why = "It shows how busy the server is. In Apache it also shows who visits which address, sometimes with secrets in it."
+fix = "Allow only your own server to open it."
+breaks = "A monitoring tool on another computer can't read the page until you add its address."
+undo = "Remove the lines and reload."
+test = "From another computer, curl -s -o /dev/null -w '%{http_code}' https://YOUR-SITE/server-status must show 403."
+
+[[how]]
+with = "Nginx"
+do = "Add the two last lines. Use your own address of the page."
+code = '''
+location = /nginx_status {
+    stub_status;
+    allow 127.0.0.1;
+    deny all;
+}
+'''
+
+[[how]]
+with = "Apache"
+do = "Only from the server itself."
+code = '''
+<Location "/server-status">
+    SetHandler server-status
+    Require local
+</Location>
+'''

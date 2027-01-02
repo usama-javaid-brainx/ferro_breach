@@ -1,0 +1,33 @@
+title = "System packages in an image have weaknesses without a repair"
+group = "image"
+severity = "low"
+why = "The makers of the Linux system have not repaired them yet, or decided that they are not urgent."
+fix = "Nothing to update today. Have fewer packages in the image, and build it again every week."
+breaks = "A smaller base image may miss a tool that your app uses."
+undo = "Go back to the old base image."
+test = "Scan the new image. The list should become shorter."
+
+[[how]]
+with = "Smaller base image"
+do = "Build in a big image, and copy only the result into a small one."
+code = '''
+FROM node:24.11-alpine AS build
+WORKDIR /app
+COPY . .
+RUN npm ci && npm run build
+
+FROM gcr.io/distroless/nodejs24-debian13:nonroot
+COPY --from=build /app/dist /app
+CMD ["/app/server.js"]
+'''
+
+[[how]]
+with = "Remove what you don't need"
+do = "Delete programs that are only used for building."
+code = '''
+RUN apt-get purge -y --auto-remove gcc make
+'''
+
+[[how]]
+with = "Do it every week"
+do = "Build and publish again each week, also without a change of your own."

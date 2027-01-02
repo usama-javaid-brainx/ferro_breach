@@ -1,0 +1,36 @@
+title = "A container has power over the whole server"
+group = "docker"
+severity = "high"
+why = "Who breaks into this container also gets the server and all other containers on it."
+fix = "Remove the extra power. Most apps never need it."
+breaks = "Tools that manage Docker or the network stop working in this container."
+undo = "Put the line back, and keep this container away from the internet."
+test = "docker inspect CONTAINER --format '{{.HostConfig.Privileged}} {{.HostConfig.NetworkMode}}' must not show true or host."
+
+[words]
+"Container" = "A program in its own closed box on the server."
+"Docker socket" = "The remote control of Docker. Who has it can start anything on the server."
+
+[[how]]
+with = "Docker Compose"
+do = "Delete privileged, network_mode: host, pid: host and the line with docker.sock. Then take away what is left."
+code = '''
+services:
+  app:
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: [/tmp]
+'''
+
+[[how]]
+with = "The program needs Docker"
+do = "For a proxy such as Traefik, put a small helper in between that only allows reading. It gets the socket, and the proxy never does."
+
+[[how]]
+with = "The program needs one right"
+do = "Give exactly that one."
+code = '''
+cap_drop: [ALL]
+cap_add: [NET_BIND_SERVICE]
+'''

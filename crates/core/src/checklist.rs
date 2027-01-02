@@ -154,6 +154,110 @@ const FILES: &[(&str, &str)] = &[
         "dmarc-weak",
         include_str!("../../../checks/dmarc-weak.toml"),
     ),
+    (
+        "secret-in-code",
+        include_str!("../../../checks/secret-in-code.toml"),
+    ),
+    (
+        "secret-in-history",
+        include_str!("../../../checks/secret-in-history.toml"),
+    ),
+    (
+        "package-harmful",
+        include_str!("../../../checks/package-harmful.toml"),
+    ),
+    (
+        "package-attacked",
+        include_str!("../../../checks/package-attacked.toml"),
+    ),
+    (
+        "package-serious",
+        include_str!("../../../checks/package-serious.toml"),
+    ),
+    (
+        "package-weak",
+        include_str!("../../../checks/package-weak.toml"),
+    ),
+    (
+        "docker-power",
+        include_str!("../../../checks/docker-power.toml"),
+    ),
+    (
+        "docker-open-database",
+        include_str!("../../../checks/docker-open-database.toml"),
+    ),
+    (
+        "docker-password",
+        include_str!("../../../checks/docker-password.toml"),
+    ),
+    (
+        "docker-download",
+        include_str!("../../../checks/docker-download.toml"),
+    ),
+    (
+        "docker-root",
+        include_str!("../../../checks/docker-root.toml"),
+    ),
+    (
+        "docker-copies-all",
+        include_str!("../../../checks/docker-copies-all.toml"),
+    ),
+    (
+        "docker-no-version",
+        include_str!("../../../checks/docker-no-version.toml"),
+    ),
+    (
+        "nginx-path-escape",
+        include_str!("../../../checks/nginx-path-escape.toml"),
+    ),
+    (
+        "nginx-header-lost",
+        include_str!("../../../checks/nginx-header-lost.toml"),
+    ),
+    (
+        "server-folder-list",
+        include_str!("../../../checks/server-folder-list.toml"),
+    ),
+    (
+        "server-old-tls",
+        include_str!("../../../checks/server-old-tls.toml"),
+    ),
+    (
+        "server-status-open",
+        include_str!("../../../checks/server-status-open.toml"),
+    ),
+    (
+        "workflow-stranger-code",
+        include_str!("../../../checks/workflow-stranger-code.toml"),
+    ),
+    (
+        "workflow-injection",
+        include_str!("../../../checks/workflow-injection.toml"),
+    ),
+    (
+        "workflow-rights",
+        include_str!("../../../checks/workflow-rights.toml"),
+    ),
+    (
+        "workflow-not-fixed",
+        include_str!("../../../checks/workflow-not-fixed.toml"),
+    ),
+    (
+        "secret-in-image",
+        include_str!("../../../checks/secret-in-image.toml"),
+    ),
+    (
+        "image-package",
+        include_str!("../../../checks/image-package.toml"),
+    ),
+    (
+        "image-package-weak",
+        include_str!("../../../checks/image-package-weak.toml"),
+    ),
+    (
+        "image-no-repair",
+        include_str!("../../../checks/image-no-repair.toml"),
+    ),
 ];
 
 /// All checks, in the order in which people should read them.
@@ -198,6 +302,11 @@ impl Checklist {
         &self.checks
     }
 
+    /// The checks of one part: `web` or `code`.
+    pub fn of_part(&self, part: &str) -> impl Iterator<Item = &Check> {
+        self.checks.iter().filter(move |c| c.part() == part)
+    }
+
     pub fn find(&self, id: &str) -> Option<&Check> {
         self.checks.iter().find(|c| c.id == id)
     }
@@ -227,8 +336,16 @@ impl Checklist {
 }
 
 impl Check {
+    /// `web` looks from outside, and `code` reads your files and images.
+    pub fn part(&self) -> &'static str {
+        match self.group.as_str() {
+            "secrets" | "packages" | "docker" | "server" | "workflows" | "image" => "code",
+            _ => "web",
+        }
+    }
+
     fn is_called(&self, word: &str) -> bool {
-        self.id == word || self.group == word
+        self.id == word || self.group == word || self.part() == word
     }
 }
 
@@ -282,7 +399,8 @@ mod tests {
             at_least: Some(Severity::Critical),
             ..Wish::default()
         };
-        assert_eq!(list.choose(&wish).unwrap(), ["redis-no-password"]);
+        assert!(list.choose(&wish).unwrap().contains(&"redis-no-password"));
+        assert!(!list.choose(&wish).unwrap().contains(&"framing"));
         assert_eq!(
             list.choose(&Wish::default()).unwrap().len(),
             list.all().len()

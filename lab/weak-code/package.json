@@ -1,0 +1,13 @@
+{
+  "name": "weak-code",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "flatmap-stream": "0.1.1",
+    "lodash": "4.17.20",
+    "next": "14.2.0"
+  },
+  "devDependencies": {
+    "minimist": "1.2.5"
+  }
+}

@@ -1,0 +1,23 @@
+title = "A Compose file opens a database to every network"
+group = "docker"
+severity = "high"
+why = "Everyone who can reach the computer can try passwords at the database. Docker opens this port past many firewalls."
+fix = "Remove the ports of the database, or open them only for your own computer."
+breaks = "Programs on other computers can't reach the database any more."
+undo = "Open the port for one private address, never for all."
+test = "From another computer, this must fail: nc -vz YOUR-HOST PORT"
+
+[words]
+"Port" = "A numbered door of a computer. Each service waits behind its own number."
+
+[[how]]
+with = "Only other containers need it"
+do = "Delete the ports lines. Containers of the same file reach each other by name, such as db:5432."
+
+[[how]]
+with = "You need it on your own computer"
+do = "Write 127.0.0.1 in front."
+code = '''
+ports:
+  - "127.0.0.1:5432:5432"
+'''

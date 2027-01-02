@@ -1,0 +1,30 @@
+title = "A GitHub workflow uses a program that others can change"
+group = "workflows"
+severity = "medium"
+why = "A name such as v1 can point to new code at any time. In 2025, a popular action was changed like this and read the keys of the projects that used it."
+fix = "Use the full commit number. It can't be changed later."
+breaks = "Nothing today. But you don't get updates any more, so let Dependabot ask for them."
+undo = "Write the name back."
+test = "Every line with uses must show 40 letters and numbers after the @, apart from your own files."
+
+[words]
+"Action" = "A ready-made step for a workflow, often written by someone else."
+
+[[how]]
+with = "Workflow"
+do = "Look up the number of the version on GitHub, and write the version behind it as a note."
+code = '''
+- uses: OWNER/ACTION@0123456789abcdef0123456789abcdef01234567 # v1.2.3
+'''
+
+[[how]]
+with = "Stay up to date"
+do = "Put this in .github/dependabot.yml."
+code = '''
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+'''

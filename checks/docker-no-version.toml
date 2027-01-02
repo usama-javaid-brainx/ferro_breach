@@ -1,0 +1,34 @@
+title = "A Docker image has no fixed version"
+group = "docker"
+severity = "low"
+why = "The image can change from one day to the next. So you don't know what runs, and can't go back to what worked."
+fix = "Write a version, such as node:24.11-alpine."
+breaks = "Nothing today. But now you must update the number yourself."
+undo = "Remove the version."
+test = "Build twice. Both times the same version of the base image must appear."
+
+[[how]]
+with = "Dockerfile"
+do = "Choose the version that you use now."
+code = '''
+FROM node:24.11-alpine
+'''
+
+[[how]]
+with = "Docker Compose"
+do = "The same."
+code = '''
+image: postgres:18.1-alpine
+'''
+
+[[how]]
+with = "Stay up to date"
+do = "Let Dependabot ask for updates. Put this in .github/dependabot.yml."
+code = '''
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+'''

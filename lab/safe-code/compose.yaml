@@ -1,0 +1,10 @@
+services:
+  db:
+    image: postgres:18.1-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?write it in .env}
+    ports: ["127.0.0.1:5432:5432"]
+  helper:
+    image: example/helper:1.0
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

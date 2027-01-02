@@ -13,6 +13,8 @@ struct Answers {
     owner: String,
     name: String,
     hosts: Vec<String>,
+    /// A folder with code, or nothing.
+    code: String,
     accounts: Vec<String>,
     /// Empty means every port.
     ports: Vec<u16>,
@@ -32,6 +34,7 @@ pub fn run(path: &Path, lab: bool) -> Result<(), Box<dyn Error>> {
     let text = write_scope(&answers);
     // Never save a file that the gate itself would refuse.
     Scope::parse(&text)?;
+    let text = if lab { text + &lab_code(path) } else { text };
 
     // create_new fails if the file appeared in the meantime, so it is never replaced.
     let mut file = OpenOptions::new()
@@ -55,11 +58,24 @@ fn already_there(path: &Path) -> String {
     )
 }
 
+/// The practice code lies in the folder of this project. Without it, a line
+/// about it would stop the gate.
+fn lab_code(scope_file: &Path) -> String {
+    let here = scope_file.parent().unwrap_or(Path::new("."));
+    if !here.join("lab/weak-code").is_dir() || !here.join("lab/safe-code").is_dir() {
+        return String::new();
+    }
+    "\n[[target]]\nname = \"weak-code\"\ncode = [\"lab/weak-code\"]\n\
+     \n[[target]]\nname = \"safe-code\"\ncode = [\"lab/safe-code\"]\n"
+        .to_string()
+}
+
 fn lab_answers(today: Date) -> Answers {
     Answers {
         owner: "Me, for my own practice lab".to_string(),
         name: "my-lab".to_string(),
         hosts: vec!["127.0.0.1".to_string()],
+        code: String::new(),
         // The pretend AWS account of moto always has this number.
         accounts: vec!["123456789012".to_string()],
         // The weak app, the safe app and the open Redis of the lab. Nothing else on
@@ -89,7 +105,8 @@ fn ask(
         return Err("without an owner there is no permission, so nothing was saved".into());
     }
     let name = question("A short name for it, such as my-shop:")?;
-    let hosts = question("Hosts, with commas between them:")?;
+    let hosts = question("Hosts, with commas between them, or press Enter for none:")?;
+    let code = question("The folder with its code, or press Enter for none:")?;
     let accounts = question("AWS account numbers, or press Enter for none:")?;
     let suggestion = in_days(today, 30);
     let expires = question(&format!(
@@ -106,6 +123,7 @@ fn ask(
         owner,
         name,
         hosts: split(&hosts),
+        code,
         accounts: split(&accounts),
         ports: Vec::new(),
         expires,
@@ -129,6 +147,13 @@ fn write_scope(a: &Answers) -> String {
     } else {
         format!("ports = {:?}", a.ports)
     };
+    let code = if a.code.is_empty() {
+        "# code = [\"/path/to/my-shop\"]   # the folder with your code\n\
+         # images = [\"my-shop:latest\"]   # Docker images on this computer"
+            .to_string()
+    } else {
+        format!("code = [{:?}]", a.code)
+    };
     format!(
         "# Your written permission. Ferrobreach tests only what is in this file.\n\
          owner = {owner:?}\n\
@@ -140,6 +165,7 @@ fn write_scope(a: &Answers) -> String {
          level = \"look\"\n\
          hosts = {hosts:?}\n\
          {ports}\n\
+         {code}\n\
          aws_accounts = {accounts:?}\n",
         owner = a.owner,
         expires = a.expires,
@@ -160,7 +186,7 @@ mod tests {
 
     #[test]
     fn answers_become_a_valid_scope() {
-        let a = answer("Ana \"Boss\" Doe\nmy-shop\nshop.example, api.example\n\n\n").unwrap();
+        let a = answer("Ana \"Boss\" Doe\nmy-shop\nshop.example, api.example\n\n\n\n").unwrap();
         assert_eq!(a.expires.to_string(), "2027-01-31");
         let scope = Scope::parse(&write_scope(&a)).unwrap();
         assert_eq!(scope.owner(), "Ana \"Boss\" Doe");
@@ -169,8 +195,8 @@ mod tests {
     #[test]
     fn missing_or_wrong_answers_stop() {
         assert!(answer("").is_err());
-        assert!(answer("\nx\ny\n\n\n").is_err());
-        assert!(answer("Ana\nx\na.example\n\nsoon\n").is_err());
+        assert!(answer("\nx\ny\n\n\n\n").is_err());
+        assert!(answer("Ana\nx\na.example\n\n\nsoon\n").is_err());
     }
 
     #[test]

@@ -11,6 +11,7 @@ anstyle.workspace = true
 askama.workspace = true
 base64.workspace = true
 clap.workspace = true
+ferrobreach-code = { path = "../code" }
 ferrobreach-core = { path = "../core" }
 ferrobreach-web = { path = "../web" }
 jiff.workspace = true
@@ -23,6 +24,7 @@ url = "2.5.9"
 
 [dev-dependencies]
 tempfile = "3"
+zip = { version = "9.10.1", default-features = false, features = ["deflate-flate2"] }
 
 [lints]
 workspace = true
