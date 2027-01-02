@@ -1,7 +1,7 @@
 # Usage guide
 
 This guide grows with every milestone. Now you can set your permission, look at a
-website from outside, and repair what you find.
+website from outside and at your code from inside, and repair what you find.
 
 From the project folder, write `cargo run --` where the pictures say
 `ferrobreach`.
@@ -186,7 +186,52 @@ cargo run -- report --format json     # your own programs
 cargo run -- report --format sarif    # GitHub and code editors
 ```
 
-## 17. Delete old results
+## 17. Scan code
+
+Try it on the practice code first. `init --lab` allows it. If your `scope.toml` is
+older, delete it and run `init --lab` again.
+
+```sh
+cargo run --release -- scan weak-code
+```
+
+![problems in the practice code](images/m4-code.png)
+
+The first scan downloads the public lists of weak packages. Your code and the names
+of your packages never leave your computer.
+
+Compare it with `cargo run --release -- scan safe-code`.
+
+For your own code, write the folder in `scope.toml`:
+
+```toml
+[[target]]
+name = "my-shop"
+code = ["../my-shop"]
+images = ["my-shop:latest"]   # only if you have a Docker image
+```
+
+Then `cargo run --release -- scan my-shop`. If the target also has `hosts`, the
+website is scanned too. Use `--only code` or `--only web` for one of them.
+
+**Did it find a key?** Replace it at the service first. Then take it out of the code.
+Deleting it is not enough, because Git remembers.
+
+## 18. Stop unsafe pull requests
+
+![the gate stops a planted key](images/m4-gate.png)
+
+On your computer, compare your branch with `main`:
+
+```sh
+cargo build --release
+scripts/gate.sh target/release/ferrobreach ../my-shop main HEAD high
+```
+
+On GitHub, use the ready action. The [gate page](features/pull-request-gate.md) has
+the file to copy, and one setting that you must not forget.
+
+## 19. Delete old results
 
 ```sh
 cargo run -- delete my-lab
@@ -202,11 +247,15 @@ Reports that you made are separate files. Delete them yourself.
 | `permission ended on ...` | Ask the owner for permission again, then change `expires` |
 | `is not in your scope file` | Add it only if you have permission |
 | `mistake in the scope file` | The message shows the line. Compare it with `scope.example.toml` |
-| `this target has no hosts` | The target has only AWS accounts. Those checks come in AWS M1 |
+| `this target has no hosts, code or images` | The target has only AWS accounts. Those checks come in AWS M1 |
 | `your scope file does not allow these ports` | Change `ports` in `scope.toml`, or leave out `--ports` |
 | `points to the private address` | Right for a test server? Then add that address to `hosts` too |
 | `the server asked us to slow down` | Wait some minutes, then scan again with fewer checks |
 | `there are no results yet` | Run a scan first. Results belong to the folder where you ran it |
 | `is no longer in your scope file` | `verify` needs the same permission as the scan. Add the host or port again |
 | `I can't open a browser here` | Open the file yourself. The line above shows where it is |
+| `I don't have the list of known weaknesses` | The download failed. Check your internet, or a firewall, and scan again |
+| `there is no lock file` | Create it, for example with `npm install`, and put it in Git |
+| `this copy has only a part of the history` | Run `git fetch --unshallow`, or set `fetch-depth: 0` on GitHub |
+| `GATE CLOSED` | The lines below it name each new problem. Repair them in the same pull request |
 | `port is already allocated` when the lab starts | Another program uses that port. Stop it, or change the first port number in `lab/compose.yaml` |

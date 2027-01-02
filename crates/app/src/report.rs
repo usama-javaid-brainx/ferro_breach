@@ -292,7 +292,8 @@ fn sarif(all: &Overview) -> Value {
                 "message": { "text": format!("{}: {}", p.card.title, p.finding.saw) },
                 "locations": [{
                     "physicalLocation": {
-                        "artifactLocation": { "uri": as_uri(&p.finding.place) },
+                        "artifactLocation": { "uri": as_uri(p) },
+                        "region": { "startLine": line_in(&p.finding.saw) },
                     },
                     "logicalLocations": [{ "fullyQualifiedName": p.finding.place }],
                 }],
@@ -317,11 +318,27 @@ fn sarif(all: &Overview) -> Value {
 }
 
 /// `shop.example:5432` is no web address, so it gets a simple valid one.
-fn as_uri(place: &str) -> String {
-    match url::Url::parse(place) {
+fn as_uri(problem: &Problem) -> String {
+    let place = problem.finding.place.as_str();
+    if problem.card.part() == "code" && !place.starts_with("image ") {
+        // `my-shop/config/app.rb: AWS key` becomes `config/app.rb`, from the
+        // folder on, because GitHub looks for the file there.
+        let path = place.split(": ").next().unwrap_or(place);
+        let path = path.split_once('/').map_or(path, |(_, inside)| inside);
+        return path.replace('%', "%25").replace(' ', "%20");
+    }
+    let place = place.replace(' ', "/");
+    match url::Url::parse(&place) {
         Ok(url) if url.has_host() => url.to_string(),
+        _ if problem.card.part() == "code" => format!("docker://{}", place.replace(": ", "/")),
         _ => format!("tcp://{place}"),
     }
+}
+
+/// `line 12: ...` means line 12. A problem without a line gets the first one.
+fn line_in(saw: &str) -> usize {
+    let number = saw.strip_prefix("line ").and_then(|s| s.split(':').next());
+    number.and_then(|n| n.parse().ok()).unwrap_or(1)
 }
 
 fn csv(all: &Overview) -> String {

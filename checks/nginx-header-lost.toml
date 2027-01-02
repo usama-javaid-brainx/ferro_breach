@@ -1,0 +1,28 @@
+title = "An Nginx block switches off your security headers"
+group = "server"
+severity = "medium"
+why = "One add_header line in an inner block removes all headers from outside. These pages then have no protection, and nobody notices."
+fix = "Repeat the headers in the inner block, best with one shared file."
+breaks = "Nothing new: the pages get the same rules as the rest of your site."
+undo = "Remove the include line and reload."
+test = "curl -sI https://YOUR-SITE/PAGE must show the same security headers as your home page."
+
+[words]
+"Security header" = "A rule that the server sends to the browser, such as: nobody may show this page in a frame."
+
+[[how]]
+with = "Nginx, every version"
+do = "Put the headers in one file, and include it in every block that has its own add_header."
+code = '''
+location /files/ {
+    include snippets/security-headers.conf;
+    add_header Cache-Control "no-store" always;
+}
+'''
+
+[[how]]
+with = "Nginx 1.29.3 or newer"
+do = "One line keeps the outer headers."
+code = '''
+add_header_inherit merge;
+'''

@@ -8,6 +8,7 @@ pub const SAFETY_RULE: &str = "Test only what you own or have written permission
 
 pub mod activity;
 pub mod checklist;
+pub mod keys;
 pub mod private;
 pub mod results;
 pub mod scope;

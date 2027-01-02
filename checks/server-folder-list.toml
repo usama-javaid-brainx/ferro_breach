@@ -1,0 +1,22 @@
+title = "A server setting shows all files of a folder"
+group = "server"
+severity = "medium"
+why = "Visitors can find files that were never meant to be seen."
+fix = "Turn the list off, and move files that visitors do not need out of the public folder."
+breaks = "Visitors can't browse the folder any more. Direct links to files still work."
+undo = "Put the line back and reload."
+test = "curl -s https://YOUR-SITE/FOLDER/ must not show a list."
+
+[[how]]
+with = "Nginx"
+do = "Remove autoindex on, or write this."
+code = '''
+autoindex off;
+'''
+
+[[how]]
+with = "Apache"
+do = "Use the minus sign."
+code = '''
+Options -Indexes
+'''

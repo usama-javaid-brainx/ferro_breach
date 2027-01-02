@@ -1,7 +1,7 @@
 ---
 title: Ferrobreach for applications
 subtitle: Find weaknesses in your web app, repair them, and prove it
-date: Version 0.1, 2 January 2027
+date: App M4, 2 January 2027
 ---
 
 # What this part does
@@ -10,13 +10,16 @@ Ferrobreach looks at your website from outside, like a careful visitor. It finds
 open doors, explains each one in plain English, shows the exact fix, and checks
 again after you repaired it.
 
+It can also look inside: at your code, the packages you use, your settings files and
+your Docker images.
+
 It works with every website, whatever it is made with: React, Next.js, Rails,
 Laravel, Django or plain HTML. It runs on your own computer. No account is
 needed and nothing is sent to us.
 
-**What version 0.1 does not do yet.** It does not log in, so it can't see the
-pages behind your login. It does not attack forms, read your code or look at
-AWS. These parts come later.
+**What it does not do yet.** It does not log in, so it can't see the pages behind
+your login. It does not attack forms, and it does not look at AWS. These parts
+come later.
 
 ## The three rules
 
@@ -36,8 +39,9 @@ AWS. These parts come later.
    part of the tool can send anything.
 3. Before each request, the tool waits for its turn and writes the **activity
    log**. So you can always show what you did.
-4. 27 **checks** look at ports, HTTPS, headers, cookies, files, JavaScript and
-   DNS.
+4. 27 **checks** look at your website: ports, HTTPS, headers, cookies, files,
+   JavaScript and DNS. 26 more look at your code, packages, settings files and
+   Docker images.
 5. The **results** go into one private file on your computer. Each problem gets
    a number, such as FB-001, and keeps it.
 6. The **fix cards**, the **screen** and the **page** all read that file.
@@ -214,6 +218,67 @@ The server log of your site shows the visits with the name `Ferrobreach`.
 keeps them in the folder `.ferrobreach`, which only your user can open. Never
 put this folder in Git.
 
+# Look inside your code
+
+## Try the practice code
+
+```sh
+cargo run --release -- scan weak-code --severity critical
+```
+
+![The worst problems in the practice code](../images/m4-short.png)
+
+The first scan downloads public lists of weak packages. The comparison happens on
+your computer. Your code and the names of your packages never leave it.
+
+## Scan your own code
+
+Write the folder in `scope.toml`, below the name of your target. The image is only for
+apps that use Docker.
+
+```toml
+code = ["../my-shop"]
+images = ["my-shop:latest"]
+```
+
+Then run `cargo run --release -- scan YOUR-TARGET --only code`.
+
+| It looks for | In |
+| --- | --- |
+| Keys and passwords | All files, and every old version in Git |
+| Weak and harmful packages | The lock files of npm, yarn, pnpm, bun, Ruby, PHP, Python, Go, Rust, Java and .NET |
+| Dangerous settings | Dockerfile, Compose, Nginx, Apache and GitHub workflows |
+| Weak system packages and forgotten keys | Docker images with Debian, Ubuntu or Alpine |
+
+## When it finds a key
+
+1. **Replace the key** at the service, such as AWS or Stripe. This is the real repair.
+2. Put the new key in the settings of your server, not in the code.
+3. Delete the old one from the code.
+4. Look in the log of the service: did somebody use the old key?
+
+Git keeps every old version. So after step 3 the tool says that the key is still in
+the history. That is right, and it is harmless once the old key opens nothing.
+
+# Stop a mistake before it is live
+
+The gate compares your change with the version before it. It closes only for new
+problems, so old ones do not stop your work.
+
+![The gate stops an invented key](../images/m4-gate.png)
+
+On your computer:
+
+```sh
+cargo build --release
+scripts/gate.sh target/release/ferrobreach ../my-shop main HEAD high
+```
+
+On GitHub, it can look at every pull request. Copy the file from
+`docs/features/pull-request-gate.md`. Then open the settings of your repository and
+add a rule for `main` that requires the check `gate`. Without this rule, people can
+still merge.
+
 # Use the results in other programs
 
 ```sh
@@ -228,13 +293,17 @@ cargo run -- report --format sarif    # GitHub and code editors
 
 # What it can't do
 
-- It sees only the outside. A clean result is **not** proof that the site is
+- A clean result is **not** proof that the site is
   safe.
 - It does not log in, so many login cookies are "not checked".
 - It tries 33 well-known ports and only common file names and subdomains.
 - It reads the headers only on the home page.
+- In the code it looks for known things: 23 kinds of keys, and weaknesses that are on
+  a public list. It does not read your own program for mistakes yet.
+- It can't say if a found key still works, or if your app really uses the weak part
+  of a package.
 - A closed port counts as fixed, also when the server is only switched off.
-- We ran the fixes for Nginx, Redis and Apache. The ones for Rails, Laravel,
+- We ran the fixes for Nginx, Redis, Apache and Docker. The ones for Rails, Laravel,
   Django, Express and Next.js follow the official guides, but were not run in a
   real app yet.
 
@@ -248,6 +317,9 @@ cargo run -- report --format sarif    # GitHub and code editors
 | `there are no results yet` | Run a scan first, in the same folder |
 | `points to the private address` | Right for a test server? Add that address to `hosts` too |
 | `the server asked us to slow down` | Wait some minutes, then scan with fewer checks |
+| `I don't have the list of known weaknesses` | The download failed. Check your internet or firewall, and scan again |
+| `there is no lock file` | Create it, for example with `npm install`, and put it in Git |
+| `GATE CLOSED` | The lines below it name each new problem. Repair them first |
 | `port is already allocated` | Another program uses a port of the lab. Stop it |
 
 # Small dictionary
@@ -264,3 +336,8 @@ cargo run -- report --format sarif    # GitHub and code editors
 | CORS | The guest list for other websites that want your data |
 | DNS | The phone book of the internet |
 | SPF, DMARC | Rules that stop false email in your name |
+| Package | A ready part that somebody else wrote |
+| Lock file | The exact list of every package and version that your app uses |
+| CVE | A worldwide number for one known weakness |
+| Container image | A packed suitcase with your app and everything that it needs |
+| Pull request | A change that waits for a look before it joins the code |

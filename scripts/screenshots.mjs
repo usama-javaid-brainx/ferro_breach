@@ -5,7 +5,7 @@
 // Needs: the running lab, tmux, and the npm package playwright.
 // Only for the docs, never part of the tool.
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -17,6 +17,14 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const images = join(root, "docs/images");
 let folder = mkdtempSync(join(tmpdir(), "ferrobreach-shots-"));
 mkdirSync(images, { recursive: true });
+
+// The practice code belongs to the lab too.
+function practiceCode() {
+  for (const name of ["weak-code", "safe-code"]) {
+    cpSync(join(root, "lab", name), join(folder, "lab", name), { recursive: true });
+  }
+}
+practiceCode();
 
 const escape = (t) => t.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 const colours = ["#4a4f58", "#ff7b72", "#7fd39c", "#f0bf57", "#85bbf2", "#ef8fd0", "#7fd4d9", "#d7dae0"];
@@ -121,6 +129,26 @@ function lab(...more) {
   execFileSync("docker", ["compose", "-f", join(root, "lab/compose.yaml"), ...more, "up", "-d", "--wait", "weak-app"], { stdio: "ignore" });
 }
 
+// A small project, and a change with an invented key.
+async function gate() {
+  const shop = join(folder, "my-shop");
+  cpSync(join(root, "lab/safe-code"), shop, { recursive: true });
+  const git = (...words) => execFileSync("git",
+    ["-c", "user.name=me", "-c", "user.email=me@shop.example", "-C", shop, ...words], { stdio: "ignore" });
+  git("init", "-b", "main");
+  git("add", "-A");
+  git("commit", "-m", "The shop");
+  git("switch", "-c", "payment");
+  // In two parts, so that no scanner takes this file for a leak.
+  writeFileSync(join(shop, "payment.py"), `KEY = "${"AKIA"}${"Q7ZT0KX2WM9LP4RV"}"\n`);
+  git("add", "-A");
+  git("commit", "-m", "Payment");
+  const done = spawnSync("sh", [join(root, "scripts/gate.sh"), program, shop, "main", "HEAD", "high"],
+    { encoding: "utf8", env: { ...process.env, CLICOLOR_FORCE: "1" } });
+  await picture("m4-gate",
+    `<b>$ scripts/gate.sh ferrobreach ../my-shop main HEAD high</b>\n${coloured(done.stderr + done.stdout)}`);
+}
+
 await shot("m1-init", ["init", "--lab"]);
 await shot("m1-allowed", ["check", "my-lab"]);
 await shot("m1-refused", ["check", "example.com"], ["check", "my-lab", "--level", "active"]);
@@ -133,12 +161,20 @@ await shot("m2-log", ["log", "--last", "6"]);
 async function fresh(work) {
   const before = folder;
   folder = mkdtempSync(join(tmpdir(), "ferrobreach-shots-"));
+  practiceCode();
   run(["init", "--lab"]);
   await work();
   rmSync(folder, { recursive: true });
   folder = before;
 }
 await fresh(() => shot("m3-short", ["scan", "my-lab", "--ports", "8081,16379", "--severity", "high"]));
+await fresh(() => shot("m4-short", ["scan", "weak-code", "--severity", "critical"]));
+await fresh(() => shot("m4-code", ["scan", "weak-code", "--severity", "high"]));
+await fresh(async () => {
+  run(["scan", "weak-code", "--only", "packages"]);
+  await shot("m4-fix", ["fix", "FB-001", "--for", "npm"]);
+});
+await fresh(gate);
 run(["delete", "my-lab", "--yes"]);
 await shot("m2-scan", ["scan", "my-lab", "--ports", "8081,16379"]);
 

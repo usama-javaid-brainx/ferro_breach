@@ -103,7 +103,7 @@ pub async fn scan(
 
     for host in visitor.tickets() {
         if let Err(why) = visitor.addresses(host) {
-            for check in checklist.all().iter().filter(|c| c.group != "dns") {
+            for check in checklist.of_part("web").filter(|c| c.group != "dns") {
                 results.not_checked(check.id, host.name(), &why.to_string());
             }
             dns::check(&visitor, host, outside, &mut results).await;
@@ -125,7 +125,7 @@ pub async fn scan(
         for site in &sites {
             if site.blocked {
                 let on_site = ["headers", "cookies", "javascript", "files"];
-                for check in checklist.all() {
+                for check in checklist.of_part("web") {
                     if on_site.contains(&check.group.as_str()) {
                         let why = "the site refused the visit (403), maybe a firewall";
                         results.not_checked(check.id, site.url.as_str(), why);
@@ -141,7 +141,7 @@ pub async fn scan(
         all_sites.extend(sites);
     }
     Ok(Scan {
-        results: results.finish(checklist.all().iter().map(|c| c.id), target),
+        results: results.finish(checklist.of_part("web").map(|c| c.id), target),
         sites: all_sites,
         requests: visitor.sent(),
     })

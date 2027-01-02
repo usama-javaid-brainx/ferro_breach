@@ -34,6 +34,14 @@ grows with every milestone that adds a new danger.
 | The test browser opens a site without permission | No browser is used yet | App M6 must block every address that is not in the scope file, and use an empty profile |
 | A recording from the browser holds passwords | No recordings are read yet | App M6 must remove cookies and passwords before it saves anything |
 | A check file from a stranger is harmful | No check files are read yet | App M5 must never run programs from a check file, and must ask the scope gate for every address |
-| A container image is built to trick the tool | No images are read yet | App M4 must limit size and never write files from an image outside its own folder |
+| A container image is built to trick the tool | The image is never started and never unpacked to your disk. Size, number of files and every list have a limit | A mistake in a library that reads archives |
+| A code folder from a stranger starts a program through its Git settings | Only Git commands that read, with programs, hooks and downloads switched off. A test with a hostile project proves it | A new setting in a later version of Git |
+| A link in a code folder leads to your private files | Links are never followed. Every path is checked again before it is opened | A file that changes in the same moment |
+| Somebody learns from the download which packages you use | The whole list is downloaded and compared on your computer | The server sees which technologies you use, such as npm |
+| The list of weaknesses is old, empty or broken, so everything looks fine | A list that its makers have not updated for 30 days, an empty one, or a saved one older than 7 days is refused. The packages become "not checked" | A mistake in the list itself |
+| A found key lands in the results or in a public log | Only the kind of key, the file and the line are kept. Tests look for the key itself | The place shows others where to look. So replace the key first |
+| The public log of the gate shows your old problems | It shows only what the change brings | A new problem is visible to everyone who can see the pull request |
+| A pull request hides a problem from the gate | The gate also closes when something can't be checked any more, and when a key was only in a commit in the middle | Somebody who may change the workflow file can remove the gate. Ask for a second approval there |
+| A file name in a pull request gives orders to GitHub through the log | Orders are switched off while the results are printed. Control characters are removed | None known |
 | The GitHub key is stolen | No GitHub key is used yet | App M9 must accept a read-only key, and never save or print it |
 | A library we use is attacked | `Cargo.lock` fixes every version, and `cargo audit` looks for known problems | A problem nobody knows yet |

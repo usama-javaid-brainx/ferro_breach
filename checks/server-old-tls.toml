@@ -1,0 +1,25 @@
+title = "A server setting allows old HTTPS versions"
+group = "server"
+severity = "medium"
+why = "TLS 1.0 and 1.1 have known weaknesses. Browsers stopped using them in 2020."
+fix = "Allow only TLS 1.2 and 1.3."
+breaks = "Very old phones and programs, from before about 2014, can't connect any more."
+undo = "Put the old line back and reload."
+test = "curl --tls-max 1.1 https://YOUR-SITE must fail."
+
+[words]
+"TLS" = "The locked envelope around everything that travels over HTTPS."
+
+[[how]]
+with = "Nginx"
+do = "Change the line."
+code = '''
+ssl_protocols TLSv1.2 TLSv1.3;
+'''
+
+[[how]]
+with = "Apache"
+do = "Change the line."
+code = '''
+SSLProtocol -all +TLSv1.2 +TLSv1.3
+'''

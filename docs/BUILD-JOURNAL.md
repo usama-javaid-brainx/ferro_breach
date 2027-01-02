@@ -324,3 +324,48 @@ comes with askama, our page maker, and works only while the tool is being built.
 It never sees a scanned site. We look at it again in App M4.
 
 **Try it yourself.** Usage guide, steps 12 to 15.
+
+## Step 13. App M4, code and packages (2 January 2027, branch `m4`)
+
+**What we wanted.** Look at the app from inside: keys, packages, settings files and
+Docker images. And stop a new mistake before it reaches the live app.
+
+**What we did.**
+
+1. The scope file now also allows code folders and Docker images.
+2. Wrote 26 checks with a full fix card each. Together with the website checks we have
+   53.
+3. Made a small practice project with planted mistakes, and a repaired copy.
+4. Made the gate for pull requests, and a GitHub Action. Our own pull requests go
+   through it from now on.
+5. Compared the results with osv-scanner, gitleaks, hadolint and zizmor. See
+   [the tables](compare/code-m4.md).
+
+**Why this way.** The public service OSV can answer questions about single packages.
+We download the whole list instead. It is slower once a day, but nobody learns which
+weak packages you use.
+
+**What went wrong.**
+
+- The tool said that a Debian image was fine, and it was not. The list for that
+  version of Debian still exists but was last updated in October 2024. Now old lists
+  are refused. This was our most dangerous mistake so far.
+- A project without any file left was treated as "not in Git". So a deleted key in its
+  history was called repaired. A test found it.
+- A long history took 184 seconds. Now it takes 6.
+- The invented key in our own test was a false alarm. Addresses that are made for
+  examples, such as `db.example`, no longer count.
+
+**What is still weak.** The tool does not know if your app really uses the weak part of a
+package. It knows 23 kinds of keys, and gitleaks knows many more. It does not read
+Kubernetes or Terraform. The gate builds the tool each time, which takes some minutes
+until App M10 brings ready programs. We ran the fix cards for Nginx, Apache and Docker,
+but not the ones for Rails, Laravel and Django. Nobody has used it on a real project
+of the owner yet.
+
+**One less worry.** In App M3 we wrote that `basic-toml` is no longer maintained. It
+belonged to an option of askama that we do not use. The option is off now, and the
+library is gone.
+
+**Try it yourself.** Usage guide, steps 17 and 18. Then the
+[App M4 lesson](learn/m4.md).

@@ -1,0 +1,76 @@
+title = "A package has a known weakness"
+group = "packages"
+severity = "medium"
+why = "The weakness is public. It is not rated as serious, or the package is only used while developing."
+fix = "Update the package with your next normal update."
+breaks = "A new version can behave differently. Read its list of changes, and run your tests. A change of the first number often needs work in your code."
+undo = "Put the old lock file back with Git, and install again."
+test = "Scan again. The tools npm audit, composer audit and bundler-audit use similar lists."
+
+[words]
+"Lock file" = "The exact list of every package and version that your app uses."
+"CVE" = "A worldwide number for one known weakness, so that everyone means the same one."
+
+[[how]]
+with = "npm"
+do = "Update it. If another package brings it along, force the version with overrides in package.json."
+code = '''
+npm install PACKAGE@VERSION
+npm ls PACKAGE
+npm audit
+'''
+
+[[how]]
+with = "Yarn, pnpm and Bun"
+do = "The same idea with the other programs."
+code = '''
+yarn up PACKAGE
+pnpm update PACKAGE
+bun update PACKAGE
+'''
+
+[[how]]
+with = "Ruby"
+do = "Update only this gem and what it needs."
+code = '''
+bundle update --conservative PACKAGE
+'''
+
+[[how]]
+with = "PHP (Composer)"
+do = "Update it with the packages it needs."
+code = '''
+composer update PACKAGE --with-dependencies
+composer audit
+'''
+
+[[how]]
+with = "Python"
+do = "Use the line of your own tool. With pip, change the version in requirements.txt."
+code = '''
+uv lock --upgrade-package PACKAGE
+poetry update PACKAGE
+pip install 'PACKAGE==VERSION'
+'''
+
+[[how]]
+with = "Go and Rust"
+do = "Update it in the lock file."
+code = '''
+go get PACKAGE@vVERSION && go mod tidy
+cargo update -p PACKAGE
+'''
+
+[[how]]
+with = "Java and .NET"
+do = "Write the new version in pom.xml or build.gradle. For .NET, use this line."
+code = '''
+dotnet add package PACKAGE --version VERSION
+'''
+
+[[how]]
+with = "Your own app in a Docker image"
+do = "Update the package in your code, then build the image again. A package that came with the base image needs a newer base image."
+code = '''
+docker build --pull -t YOUR-IMAGE .
+'''

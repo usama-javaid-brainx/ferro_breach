@@ -42,6 +42,8 @@ pub struct Results {
     list: Vec<CheckResult>,
     /// Places with a problem in an earlier scan: check and place.
     known: Vec<(&'static str, String)>,
+    /// How to write a place without secrets.
+    tidy: fn(&str) -> String,
 }
 
 impl Results {
@@ -50,6 +52,41 @@ impl Results {
             chosen: chosen.iter().copied().collect(),
             list: Vec::new(),
             known: Vec::new(),
+            tidy: safe_target,
+        }
+    }
+
+    /// For files. A path such as `@types/x` is no web address with a password.
+    pub fn of_files(chosen: &[&'static str]) -> Results {
+        Results {
+            tidy: str::to_string,
+            ..Results::new(chosen)
+        }
+    }
+
+    /// Files are read completely, so an old problem that no check found again
+    /// is gone. But not if something near it could not be checked.
+    /// `inside` says if a place belongs to this scan at all.
+    pub fn close_the_rest(&mut self, inside: impl Fn(&str) -> bool) {
+        for (check, place) in self.known.clone() {
+            let unclear = self.list.iter().any(|r| {
+                r.check == check
+                    && match &r.outcome {
+                        Outcome::NotChecked(_) => place.starts_with(&r.place),
+                        _ => r.place == place,
+                    }
+            });
+            let problem = |r: &&CheckResult| matches!(r.outcome, Outcome::Problem { .. });
+            let moved = self.list.iter().filter(problem).any(|r| r.place == place);
+            if !inside(&place) || unclear {
+                continue;
+            }
+            if moved {
+                // For example, a weakness that attackers began to use.
+                self.does_not_apply(check, &place, "it is now listed as another problem");
+            } else {
+                self.passed(check, &place);
+            }
         }
     }
 
@@ -68,7 +105,7 @@ impl Results {
     /// The check looked at exactly this place and it was fine. Kept only when
     /// the place had a problem before, so that the list stays short.
     pub fn now_fine(&mut self, check: &'static str, place: &str) {
-        let place = safe_target(place);
+        let place = (self.tidy)(place);
         if self.known.iter().any(|(c, p)| *c == check && *p == place) {
             self.passed(check, &place);
         }
@@ -96,6 +133,15 @@ impl Results {
         self.add(check, place, Outcome::DoesNotApply(why.to_string()));
     }
 
+    /// "Passed", unless this check already said something about this place or
+    /// about a part of it.
+    pub fn passed_if_quiet(&mut self, check: &'static str, place: &str) {
+        let has_result = |r: &CheckResult| r.check == check && r.place.starts_with(place);
+        if !self.list.iter().any(has_result) {
+            self.passed(check, place);
+        }
+    }
+
     /// Say "does not apply" only if this check has no result for this place yet.
     pub fn does_not_apply_if_quiet(&mut self, check: &'static str, place: &str, why: &str) {
         let has_result = |r: &CheckResult| r.check == check && r.place.starts_with(place);
@@ -116,7 +162,7 @@ impl Results {
         // A link on a page can hold a token, so it is cleaned here, once for all.
         let result = CheckResult {
             check,
-            place: safe_target(place),
+            place: (self.tidy)(place),
             outcome,
         };
         if self.chosen.contains(check) && !self.list.contains(&result) {
@@ -166,6 +212,23 @@ mod tests {
             Outcome::NotChecked("you left it out".into())
         );
         assert!(matches!(list[2].outcome, Outcome::NotChecked(_)));
+    }
+
+    #[test]
+    fn old_problems_close_only_after_a_clear_look() {
+        let known = ["app/a", "app/b", "app/c", "other/d"];
+        let known = known.map(|place| ("x", place.to_string())).to_vec();
+        let mut results = Results::of_files(&["x"]).with_known(known);
+        results.problem("x", "app/a", "still here", Certainty::Proven);
+        results.not_checked("x", "app/b", "too big");
+        results.close_the_rest(|place| place.starts_with("app/"));
+        let list = results.finish(["x"].into_iter(), "");
+        let passed: Vec<_> = list
+            .iter()
+            .filter(|r| r.outcome == Outcome::Passed)
+            .collect();
+        assert_eq!(passed.len(), 1);
+        assert_eq!(passed[0].place, "app/c");
     }
 
     #[test]

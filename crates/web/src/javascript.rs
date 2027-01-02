@@ -1,7 +1,7 @@
 //! Secrets and source maps in the JavaScript that every visitor gets.
 
+use ferrobreach_core::keys::fixed_keys;
 use ferrobreach_core::results::{Certainty, Results};
-use regex::RegexSet;
 use scraper::{Html, Selector};
 use url::Url;
 
@@ -12,69 +12,6 @@ const BOTH: [&str; 2] = ["secret-in-javascript", "source-map"];
 const MOST_SCRIPTS: usize = 20;
 /// Bundles of React apps are often bigger than a page.
 const SCRIPT_SIZE: usize = 8 * 1024 * 1024;
-
-/// Keys with a fixed form, so a random text is not a false alarm.
-const KEYS: [(&str, &str, Certainty); 11] = [
-    (
-        r"\b(AKIA|ASIA)[0-9A-Z]{16}\b",
-        "an AWS key",
-        Certainty::Proven,
-    ),
-    (
-        r"\bgh[pousr]_[A-Za-z0-9]{36}",
-        "a GitHub key",
-        Certainty::Proven,
-    ),
-    (
-        r"\bgithub_pat_[A-Za-z0-9_]{60}",
-        "a GitHub key",
-        Certainty::Proven,
-    ),
-    (
-        r"\b[sr]k_live_[A-Za-z0-9]{16}",
-        "a Stripe secret key",
-        Certainty::Proven,
-    ),
-    (
-        r"\bxox[abprs]-[A-Za-z0-9-]{10}",
-        "a Slack key",
-        Certainty::Proven,
-    ),
-    (
-        r"\bsk-(ant|proj)-[A-Za-z0-9_-]{20}",
-        "a key for an AI service",
-        Certainty::Proven,
-    ),
-    (
-        r"\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{20}",
-        "a SendGrid key",
-        Certainty::Proven,
-    ),
-    (
-        r"\bglpat-[A-Za-z0-9_-]{20}",
-        "a GitLab key",
-        Certainty::Proven,
-    ),
-    (
-        r"-----BEGIN ([A-Z]+ )?PRIVATE KEY-----",
-        "a private key",
-        Certainty::Proven,
-    ),
-    (
-        r"\b(postgres|postgresql|mysql|mongodb(\+srv)?|redis)://[^:/\s]+:[^@/\s]+@",
-        "a database address with a password",
-        Certainty::Proven,
-    ),
-    // Some Google keys, such as Firebase, are meant to be public.
-    (
-        r"\bAIza[0-9A-Za-z_-]{35}",
-        "a Google key. Check that it is limited to your site",
-        Certainty::Possible,
-    ),
-];
-
-/// The example key from the AWS documentation opens nothing.
-const EXAMPLE: &str = "AKIAIOSFODNN7EXAMPLE";
 
 pub async fn check(visitor: &Visitor<'_>, site: &Site, pages: &[Answer], results: &mut Results) {
     if pages.is_empty() || !results.wants(&BOTH) {
@@ -178,18 +115,20 @@ fn scripts_of(page: &Answer) -> (Vec<Url>, String) {
 }
 
 fn report_keys(text: &str, place: &str, results: &mut Results) -> bool {
-    let found = keys_in(text);
+    let found = fixed_keys(text);
     if found.is_empty() {
         results.now_fine("secret-in-javascript", place);
         return false;
     }
     // Say what kind of key and where, but never show it.
-    let kinds: Vec<&str> = found.iter().map(|(what, _)| *what).collect();
+    let mut kinds: Vec<&str> = found.iter().map(|key| key.what).collect();
+    kinds.sort_unstable();
+    kinds.dedup();
     let saw = format!(
-        "it holds {}. I did not test if the key still works",
-        kinds.join(" and ")
+        "it holds: {}. I did not test if it still works",
+        kinds.join(", ")
     );
-    let proven = found.iter().any(|(_, c)| *c == Certainty::Proven);
+    let proven = found.iter().any(|key| key.certainty == Certainty::Proven);
     let certainty = if proven {
         Certainty::Proven
     } else {
@@ -197,17 +136,6 @@ fn report_keys(text: &str, place: &str, results: &mut Results) -> bool {
     };
     results.problem("secret-in-javascript", place, &saw, certainty);
     true
-}
-
-fn keys_in(text: &str) -> Vec<(&'static str, Certainty)> {
-    let text = text.replace(EXAMPLE, "");
-    let Ok(all) = RegexSet::new(KEYS.iter().map(|(pattern, ..)| pattern)) else {
-        return Vec::new();
-    };
-    all.matches(&text)
-        .into_iter()
-        .map(|i| (KEYS[i].1, KEYS[i].2))
-        .collect()
 }
 
 /// `//# sourceMappingURL=app.js.map` at the end of a script.
@@ -226,31 +154,6 @@ fn is_source_map(start: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn keys_are_recognised_without_false_alarms() {
-        // Put together here, so that no scanner takes this file for a leak.
-        for (key, word) in [
-            (format!("x='{}{}'", "AKIA", "ABCDEFGHIJKLMNOP"), "AWS"),
-            (format!("{}{}", "sk_live_", "a1".repeat(12)), "Stripe"),
-            (format!("{}{}", "ghp_", "a1".repeat(18)), "GitHub"),
-            (format!("-----BEGIN {}-----", "PRIVATE KEY"), "private key"),
-            (format!("postgres://me:{}@db/x", "pw"), "database"),
-        ] {
-            let found = keys_in(&key);
-            assert_eq!(found.len(), 1, "{word}");
-            assert!(found[0].0.contains(word), "{word}");
-        }
-        for fine in [
-            EXAMPLE,
-            "pk_live_aaaaaaaaaaaaaaaaaaaaaaaa", // made to be public
-            "const risk_live_data_of_the_company = 1",
-            "postgres://localhost/x",
-            "your API key goes here",
-        ] {
-            assert!(keys_in(fine).is_empty(), "{fine}");
-        }
-    }
 
     #[test]
     fn source_maps_are_found_next_to_the_script() {

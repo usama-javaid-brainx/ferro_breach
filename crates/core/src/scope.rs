@@ -12,7 +12,7 @@
 //! ```
 
 use std::fmt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use jiff::civil::Date;
 use serde::Deserialize;
@@ -87,6 +87,15 @@ pub struct Target {
     ports: Option<Vec<u16>>,
     #[serde(default)]
     aws_accounts: Vec<String>,
+    /// Folders with your code. A relative folder starts at the scope file.
+    #[serde(default)]
+    code: Vec<PathBuf>,
+    /// Parts of the code folders that are left out, such as practice files.
+    #[serde(default)]
+    skip_code: Vec<String>,
+    /// Docker images on this computer, such as `my-shop:latest`.
+    #[serde(default)]
+    images: Vec<String>,
 }
 
 /// Proof that a host passed the gate. The fields are private on purpose.
@@ -144,6 +153,42 @@ impl AllowedAccount {
     }
 }
 
+/// Proof that a code folder passed the gate. Nothing outside it may be read.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AllowedFolder {
+    path: PathBuf,
+    skipped: Vec<String>,
+}
+
+impl AllowedFolder {
+    /// The real folder, without links.
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
+    /// Parts that the owner left out. The results must say so.
+    pub fn skipped(&self) -> &[String] {
+        &self.skipped
+    }
+
+    /// The last part of the path. Every result begins with it.
+    pub fn name(&self) -> String {
+        folder_name(&self.path)
+    }
+}
+
+/// Proof that a Docker image passed the gate.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AllowedImage {
+    name: String,
+}
+
+impl AllowedImage {
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+}
+
 /// All tickets for one target.
 #[derive(Debug, PartialEq)]
 pub struct Tickets {
@@ -151,6 +196,20 @@ pub struct Tickets {
     pub target: String,
     pub hosts: Vec<AllowedHost>,
     pub accounts: Vec<AllowedAccount>,
+    pub folders: Vec<AllowedFolder>,
+    pub images: Vec<AllowedImage>,
+}
+
+impl Tickets {
+    fn empty(target: &Target) -> Tickets {
+        Tickets {
+            target: target.name.clone(),
+            hosts: vec![],
+            accounts: vec![],
+            folders: vec![],
+            images: vec![],
+        }
+    }
 }
 
 impl Scope {
@@ -159,7 +218,35 @@ impl Scope {
             file: path.display().to_string(),
             why: e.to_string(),
         })?;
-        Scope::parse(&text)
+        let mut scope = Scope::parse(&text)?;
+        let here = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+        scope.find_folders(here.parent().unwrap_or(Path::new(".")))?;
+        Ok(scope)
+    }
+
+    /// Turn every code folder into its real path, without `..` and links.
+    fn find_folders(&mut self, start: &Path) -> Result<(), Refused> {
+        let mut names = Vec::new();
+        for target in &mut self.targets {
+            for folder in &mut target.code {
+                let asked = folder.display().to_string();
+                let bad = |why: &str| Err(Refused::BadScope(format!("code folder {asked}: {why}")));
+                *folder = match start.join(&*folder).canonicalize() {
+                    Ok(real) if real.is_dir() => real,
+                    Ok(_) => return bad("this is a file, not a folder"),
+                    Err(_) => return bad("I can't find it"),
+                };
+                if folder.parent().is_none() {
+                    return bad("this is your whole computer. Name one project");
+                }
+                let name = (target.name.clone(), folder_name(folder));
+                if names.contains(&name) {
+                    return bad("two folders of one target have the same name");
+                }
+                names.push(name);
+            }
+        }
+        Ok(())
     }
 
     pub fn parse(text: &str) -> Result<Scope, Refused> {
@@ -187,7 +274,6 @@ impl Scope {
         if let Some(target) = self.targets.iter().find(|t| t.name == asked) {
             target.check_level(wanted)?;
             return Ok(Tickets {
-                target: target.name.clone(),
                 hosts: target
                     .hosts
                     .iter()
@@ -198,6 +284,20 @@ impl Scope {
                     .iter()
                     .map(|a| account_ticket(a, wanted))
                     .collect(),
+                folders: target
+                    .code
+                    .iter()
+                    .map(|path| AllowedFolder {
+                        path: path.clone(),
+                        skipped: target.skip_code.clone(),
+                    })
+                    .collect(),
+                images: target
+                    .images
+                    .iter()
+                    .map(|name| AllowedImage { name: name.clone() })
+                    .collect(),
+                ..Tickets::empty(target)
             });
         }
         let host = tidy_host(asked);
@@ -205,17 +305,15 @@ impl Scope {
             if target.hosts.iter().any(|h| tidy_host(h) == host) {
                 target.check_level(wanted)?;
                 return Ok(Tickets {
-                    target: target.name.clone(),
                     hosts: vec![target.host_ticket(&host, wanted)],
-                    accounts: vec![],
+                    ..Tickets::empty(target)
                 });
             }
             if target.aws_accounts.iter().any(|a| a == asked) {
                 target.check_level(wanted)?;
                 return Ok(Tickets {
-                    target: target.name.clone(),
-                    hosts: vec![],
                     accounts: vec![account_ticket(asked, wanted)],
+                    ..Tickets::empty(target)
                 });
             }
         }
@@ -232,8 +330,32 @@ impl Scope {
                 return bad("every target needs a name".to_string());
             }
             names.push(&target.name);
-            if target.hosts.is_empty() && target.aws_accounts.is_empty() {
-                return bad(format!("{} has no hosts and no AWS accounts", target.name));
+            if target.hosts.is_empty()
+                && target.aws_accounts.is_empty()
+                && target.code.is_empty()
+                && target.images.is_empty()
+            {
+                return bad(format!(
+                    "{} has no hosts, no code, no images and no AWS accounts",
+                    target.name
+                ));
+            }
+            for part in &target.skip_code {
+                let odd = part.starts_with(['/', '.', '*']) || part.ends_with('/');
+                if part.is_empty() || (odd && !part.starts_with(".github")) {
+                    return bad(format!(
+                        "skip_code \"{part}\": write a path inside the code folder, such as \
+                         tests/samples"
+                    ));
+                }
+            }
+            for image in &target.images {
+                if !is_image_name(image) {
+                    return bad(format!(
+                        "\"{image}\" is not the name of a Docker image. Write a name such \
+                         as my-shop:latest"
+                    ));
+                }
             }
             for host in &target.hosts {
                 if !is_plain_host(host) {
@@ -326,6 +448,18 @@ fn is_plain_host(host: &str) -> bool {
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-');
     is_name || host.parse::<std::net::Ipv6Addr>().is_ok()
+}
+
+/// True for `my-shop:latest`. It never begins with `-`, because Docker would
+/// take that for an option.
+fn is_image_name(name: &str) -> bool {
+    let fine = |c: char| c.is_ascii_alphanumeric() || "._-/:@".contains(c);
+    name.starts_with(|c: char| c.is_ascii_alphanumeric()) && name.chars().all(fine)
+}
+
+fn folder_name(path: &Path) -> String {
+    let last = path.file_name().unwrap_or(path.as_os_str());
+    last.to_string_lossy().into_owned()
 }
 
 /// Only the tests of this crate can use this shortcut. It is never shipped.
@@ -485,6 +619,37 @@ mod tests {
         assert!(ticket.allows_port(443) && !ticket.allows_port(22));
         let smaller = ticket.only_ports(&[443, 22]);
         assert_eq!(smaller.ports(), Some(&[443][..]));
+    }
+
+    #[test]
+    fn code_folders_become_real_paths() {
+        let place = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(place.path().join("app/inside")).unwrap();
+        std::fs::write(place.path().join("file"), "").unwrap();
+        let load = |code: &str| {
+            let file = place.path().join("scope.toml");
+            let text = format!(
+                "owner = \"T\"\nexpires = \"2027-03-31\"\n[[target]]\nname = \"x\"\ncode = {code}"
+            );
+            std::fs::write(&file, text).unwrap();
+            Scope::load(&file)
+        };
+        let scope = load("[\"app/inside/..\"]").unwrap();
+        let tickets = scope.allow("x", Level::Look, day("2027-01-01")).unwrap();
+        assert_eq!(tickets.folders[0].name(), "app");
+        assert!(tickets.folders[0].path().is_absolute());
+        for bad in ["[\"none\"]", "[\"file\"]", "[\"/\"]", "[\"app\", \"app\"]"] {
+            assert!(load(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn image_names_can_not_be_options() {
+        assert!(with_target("name = \"x\"\nimages = [\"a.example/shop:1.2\"]").is_ok());
+        for bad in ["-o/etc/x", "", "a b", "a;b"] {
+            let answer = with_target(&format!("name = \"x\"\nimages = [\"{bad}\"]"));
+            assert!(answer.is_err(), "{bad:?}");
+        }
     }
 
     #[test]

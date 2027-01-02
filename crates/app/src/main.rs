@@ -57,7 +57,8 @@ enum Command {
     },
     /// List every check
     Checks,
-    /// Look at a target from outside. Attacks nothing and changes nothing
+    /// Look at a target: its website, its code and its Docker images.
+    /// Attacks nothing and changes nothing
     Scan {
         /// A target name or a host from your scope file
         target: String,
@@ -73,6 +74,13 @@ enum Command {
         /// Look only at these ports, such as: 443,8080
         #[arg(long, value_delimiter = ',')]
         ports: Vec<u16>,
+        /// Don't download the lists of weak packages. Use the saved ones
+        #[arg(long)]
+        offline: bool,
+        /// For a build server: end with an error when a problem is new and at
+        /// least this bad, or when something could not be checked
+        #[arg(long, value_enum)]
+        fail_on: Option<SeverityChoice>,
     },
     /// See the saved results in a visual screen
     View {
@@ -168,23 +176,31 @@ fn main() -> ExitCode {
         Command::Verify { problem } => {
             return finish(scan::verify(&cli.scope, &cli.data, *problem));
         }
-        Command::Init { lab } => init::run(&cli.scope, *lab),
-        Command::Check { target, level } => check(&cli, target, (*level).into()),
-        Command::Checks => scan::show_checks(),
         Command::Scan {
             target,
             only,
             skip,
             severity,
             ports,
+            offline,
+            fail_on,
         } => {
             let wish = Wish {
                 only: only.clone(),
                 skip: skip.clone(),
                 at_least: severity.map(Severity::from),
             };
-            scan::run(&cli.scope, &cli.data, target, ports, &wish)
+            let how = scan::How {
+                ports,
+                wish: &wish,
+                offline: *offline,
+                fail_on: fail_on.map(Severity::from),
+            };
+            return finish(scan::run(&cli.scope, &cli.data, target, &how));
         }
+        Command::Init { lab } => init::run(&cli.scope, *lab),
+        Command::Check { target, level } => check(&cli, target, (*level).into()),
+        Command::Checks => scan::show_checks(),
         Command::View { target } => view::run(&cli.data, target.as_deref()),
         Command::Fix { problem, with } => fix::run(&cli.data, *problem, with.as_deref()),
         Command::Report {
@@ -237,6 +253,15 @@ fn check(cli: &Cli, target: &str, level: Level) -> Result<(), Box<dyn Error>> {
     println!("Allowed: {target} (level: {level})");
     for host in &tickets.hosts {
         println!("  host         {}", host.name());
+    }
+    for folder in &tickets.folders {
+        println!(
+            "  code         {}",
+            clean(&folder.path().display().to_string())
+        );
+    }
+    for image in &tickets.images {
+        println!("  image        {}", image.name());
     }
     for account in &tickets.accounts {
         println!("  AWS account  {}", account.number());

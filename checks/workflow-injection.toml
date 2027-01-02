@@ -1,0 +1,27 @@
+title = "A stranger can write commands into your workflow"
+group = "workflows"
+severity = "high"
+why = "The title of an issue or the name of a branch is put into the script as it is. A title with commands in it then runs on your build server."
+fix = "Give the text to the script as a variable, never as a part of the script."
+breaks = "Nothing. The script gets the same text."
+undo = "Not needed."
+test = "Open a test issue with the title \"; echo HACKED; \" and look in the log. It must appear only as text."
+
+[[how]]
+with = "run steps"
+do = "Put the text in env, and use it in quotes."
+code = '''
+- env:
+    TITLE: ${{ github.event.issue.title }}
+  run: echo "$TITLE"
+'''
+
+[[how]]
+with = "actions/github-script"
+do = "Read it from the context, and not with ${{ }}."
+code = '''
+- uses: actions/github-script@v8
+  with:
+    script: |
+      console.log(context.payload.issue.title);
+'''

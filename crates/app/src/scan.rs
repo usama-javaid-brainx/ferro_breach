@@ -6,12 +6,13 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use anstream::{eprintln, println};
+use ferrobreach_code::lists::{self, Lists};
 use ferrobreach_core::activity::ActivityLog;
-use ferrobreach_core::checklist::{Check, Wish};
-use ferrobreach_core::results::{LEFT_OUT, Outcome};
-use ferrobreach_core::scope::{AllowedHost, Level, Scope};
+use ferrobreach_core::checklist::{Check, Severity, Wish};
+use ferrobreach_core::results::{CheckResult, LEFT_OUT, Outcome};
+use ferrobreach_core::scope::{AllowedFolder, AllowedHost, AllowedImage, Level, Scope};
 use ferrobreach_core::store::{Finding, Kind, Status, Store};
-use ferrobreach_web::{Outside, Scan};
+use ferrobreach_web::Outside;
 use jiff::{Timestamp, ZonedDateTime};
 use url::Url;
 
@@ -40,21 +41,33 @@ pub fn show_checks() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+/// The choices of one scan.
+pub struct How<'a> {
+    pub ports: &'a [u16],
+    pub wish: &'a Wish,
+    pub offline: bool,
+    /// The gate for a build server: stop for new problems that are this bad.
+    pub fail_on: Option<Severity>,
+}
+
+/// What a build server gets when the gate stays closed. 1 means an error.
+const GATE_CLOSED: u8 = 2;
+
 pub fn run(
     scope_file: &Path,
     data: &Path,
     asked: &str,
-    ports: &[u16],
-    wish: &Wish,
-) -> Result<(), Box<dyn Error>> {
+    how: &How<'_>,
+) -> Result<ExitCode, Box<dyn Error>> {
     // Choices first, because a typing mistake should stop everything.
-    let chosen = cards()?.choose(wish)?;
+    let chosen = cards()?.choose(how.wish)?;
     let mut gate = Gate::open(scope_file, data, "scan", asked)?;
-    if !ports.is_empty() {
+    gate.offline = how.offline;
+    if !how.ports.is_empty() {
         gate.hosts = gate
             .hosts
             .into_iter()
-            .map(|h| h.only_ports(ports))
+            .map(|h| h.only_ports(how.ports))
             .collect();
         if gate.hosts.iter().all(|h| h.ports() == Some(&[])) {
             return Err("your scope file does not allow these ports".into());
@@ -62,17 +75,66 @@ pub fn run(
     }
     let mut store = Store::open(data)?;
     let before = store.findings(&gate.target)?;
-    let open = before.iter().filter(|f| f.status == Status::Open);
-    let scan = gate.scan(&chosen, open)?;
+    let unclear_before = match store.last_scan(Some(&gate.target))? {
+        Some(scan) => Some(store.rest(&scan)?.not_checked),
+        None => None,
+    };
+    let open: Vec<&Finding> = before.iter().filter(|f| f.status == Status::Open).collect();
+    let done = gate.scan(&chosen, open.iter().copied())?;
     let now = Timestamp::now();
-    store.save(&gate.target, now, Kind::Scan, scan.requests, &scan.results)?;
+    store.save(&gate.target, now, Kind::Scan, done.requests, &done.results)?;
     let Some(saved) = store.last_scan(Some(&gate.target))? else {
         return Err("the results were not saved".into());
     };
+    let unclear_now = store.rest(&saved)?.not_checked;
     let overview = Overview::of(&store, saved)?;
     let known: HashSet<i64> = before.iter().map(|f| f.number).collect();
-    show(&overview, &known, scan.sites.len());
-    Ok(())
+    show(&overview, &known, &done);
+
+    let Some(limit) = how.fail_on else {
+        return Ok(ExitCode::SUCCESS);
+    };
+    let mut reasons = done.trouble;
+    for problem in &overview.open {
+        // A key that moved from the code to the history is not a new problem.
+        let same = |f: &&Finding| {
+            let group = cards()
+                .ok()
+                .and_then(|c| c.find(&f.check))
+                .map(|c| &c.group);
+            f.place == problem.finding.place && group == Some(&problem.card.group)
+        };
+        if problem.card.severity >= limit && !open.iter().any(same) {
+            reasons.push(format!(
+                "new: {}  {}  {}",
+                problem.card.severity.word(),
+                problem.card.title,
+                problem.finding.place
+            ));
+        }
+    }
+    // Otherwise a broken file could hide a problem from the gate.
+    if let Some(old) = unclear_before {
+        for line in unclear_now.iter().filter(|l| !old.contains(l)) {
+            reasons.push(format!(
+                "not checked: {}  {}  {}",
+                line.check, line.place, line.why
+            ));
+        }
+    }
+    if reasons.is_empty() {
+        println!(
+            "\n{GOOD}GATE OPEN{GOOD:#}  nothing new that is {} or worse",
+            limit.word()
+        );
+        return Ok(ExitCode::SUCCESS);
+    }
+    let bad = paint::of(Severity::Critical);
+    println!("\n{bad}GATE CLOSED{bad:#}");
+    for reason in reasons {
+        println!("  {}", clean(&reason));
+    }
+    Ok(ExitCode::from(GATE_CLOSED))
 }
 
 /// Look at one problem again. The exit code says if it is gone.
@@ -84,11 +146,19 @@ pub fn verify(scope_file: &Path, data: &Path, number: i64) -> Result<ExitCode, B
     };
     let mut gate = Gate::open(scope_file, data, "verify", &before.target)?;
     gate.narrow(card, &before.place)?;
-    let scan = gate.scan(&[card.id], std::iter::once(&before))?;
+    // In files, one problem can become another: a key that you delete is still
+    // in the history. So the whole group looks again.
+    let related: Vec<&'static str> = cards()?
+        .all()
+        .iter()
+        .filter(|c| c.id == card.id || c.part() == "code" && c.group == card.group)
+        .map(|c| c.id)
+        .collect();
+    let scan = gate.scan(&related, std::iter::once(&before))?;
     let results: Vec<_> = scan
         .results
         .into_iter()
-        .filter(|r| r.check == card.id)
+        .filter(|r| related.contains(&r.check))
         .collect();
     let now = Timestamp::now();
     store.save(&gate.target, now, Kind::Verify, scan.requests, &results)?;
@@ -104,10 +174,11 @@ pub fn verify(scope_file: &Path, data: &Path, number: i64) -> Result<ExitCode, B
     println!("           {}{saw}", before.status.word());
     println!("  Now      {}", in_words(&now.to_string()));
 
-    let here = results.iter().find(|r| r.place == before.place);
+    let mine = || results.iter().filter(|r| r.check == card.id);
+    let here = mine().find(|r| r.place == before.place);
     let clear = here.is_some_and(|r| !matches!(r.outcome, Outcome::NotChecked(_)));
     if !clear {
-        let why = results.iter().find_map(|r| match &r.outcome {
+        let why = mine().find_map(|r| match &r.outcome {
             Outcome::NotChecked(why) => Some(why.as_str()),
             _ => None,
         });
@@ -128,6 +199,14 @@ pub fn verify(scope_file: &Path, data: &Path, number: i64) -> Result<ExitCode, B
             Ok(ExitCode::SUCCESS)
         }
         Status::Gone => {
+            let all = store.findings(&gate.target)?;
+            let other = |f: &&Finding| f.place == before.place && f.status == Status::Open;
+            if let Some(other) = all.iter().find(other) {
+                let title = cards()?.find(&other.check).map_or("", |c| c.title.as_str());
+                println!("           {BOLD}Now another problem{BOLD:#}: {title}");
+                println!("\nNext: ferrobreach fix {}", other.name());
+                return Ok(ExitCode::FAILURE);
+            }
             println!("           {GOOD}No longer applies{GOOD:#} at this place");
             Ok(ExitCode::SUCCESS)
         }
@@ -138,7 +217,25 @@ pub fn verify(scope_file: &Path, data: &Path, number: i64) -> Result<ExitCode, B
 struct Gate {
     target: String,
     hosts: Vec<AllowedHost>,
+    folders: Vec<AllowedFolder>,
+    images: Vec<AllowedImage>,
+    offline: bool,
     log: ActivityLog,
+}
+
+/// The end of a scan, from outside and inside the code.
+#[derive(Default)]
+struct Done {
+    results: Vec<CheckResult>,
+    requests: u32,
+    /// What was looked at, such as "1 website".
+    looked_at: Vec<String>,
+    trouble: Vec<String>,
+}
+
+fn count(number: usize, word: &str) -> String {
+    let more = if number == 1 { "" } else { "s" };
+    format!("{number} {word}{more}")
 }
 
 impl Gate {
@@ -155,18 +252,34 @@ impl Gate {
         let result = if answer.is_ok() { "allowed" } else { "refused" };
         log.record(Timestamp::now(), action, asked, result, &[])?;
         let tickets = answer?;
-        if tickets.hosts.is_empty() {
-            return Err("this target has no hosts. AWS checks come with milestone AWS M1".into());
+        if tickets.hosts.is_empty() && tickets.folders.is_empty() && tickets.images.is_empty() {
+            let why = "this target has no hosts, code or images. AWS checks come with AWS M1";
+            return Err(why.into());
         }
         Ok(Gate {
             target: tickets.target,
             hosts: tickets.hosts,
+            folders: tickets.folders,
+            images: tickets.images,
+            offline: false,
             log,
         })
     }
 
     /// Keep only the host, and if possible the port, of one old problem.
     fn narrow(&mut self, card: &Check, place: &str) -> Result<(), Box<dyn Error>> {
+        if card.part() == "code" {
+            self.images.retain(|i| {
+                place == format!("image {}", i.name())
+                    || place.starts_with(&format!("image {}: ", i.name()))
+            });
+            self.folders
+                .retain(|f| place.starts_with(&format!("{}/", f.name())));
+            if self.images.is_empty() && self.folders.is_empty() {
+                return Err(format!("{} is no longer in your scope file", clean(place)).into());
+            }
+            return Ok(());
+        }
         // DNS names belong to the domain, not to one host of the scope file.
         if card.group == "dns" {
             return Ok(());
@@ -196,50 +309,122 @@ impl Gate {
         &self,
         chosen: &[&'static str],
         open: impl Iterator<Item = &'f Finding>,
-    ) -> Result<Scan, Box<dyn Error>> {
+    ) -> Result<Done, Box<dyn Error>> {
         let checklist = cards()?;
-        let known = open
-            .filter_map(|f| Some((checklist.find(&f.check)?.id, f.place.clone())))
-            .collect();
+        let (web, code): (Vec<_>, Vec<_>) = open
+            .filter_map(|f| Some((checklist.find(&f.check)?, f.place.clone())))
+            .partition(|(check, _)| check.part() == "web");
+        let ids = |list: Vec<(&'static Check, String)>| {
+            list.into_iter().map(|(check, place)| (check.id, place))
+        };
+        let (web, code) = (ids(web).collect(), ids(code).collect());
+        let wants = |part: &str| checklist.of_part(part).any(|c| chosen.contains(&c.id));
         let write_log = |what: &str, place: &str| {
             self.log
                 .record(Timestamp::now(), what, place, "sent", &[])
                 .map_err(|e| e.to_string())
         };
         let tell = |text: &str| eprintln!("{QUIET}... {}{QUIET:#}", clean(text));
-        let runtime = tokio::runtime::Builder::new_current_thread()
-            .enable_all()
-            .build()?;
-        let hosts = self.hosts.clone();
-        let scan = runtime.block_on(async {
-            let outside = Outside::real();
-            ferrobreach_web::scan(
+        let mut done = Done::default();
+
+        if wants("web") && !self.hosts.is_empty() {
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()?;
+            let hosts = self.hosts.clone();
+            let scan = runtime.block_on(async {
+                let outside = Outside::real();
+                ferrobreach_web::scan(
+                    &self.target,
+                    hosts,
+                    chosen,
+                    web,
+                    checklist,
+                    &outside,
+                    &write_log,
+                    &tell,
+                )
+                .await
+            })?;
+            done.looked_at.push(count(scan.sites.len(), "website"));
+            done.looked_at
+                .push(count(scan.requests as usize, "request"));
+            done.requests = scan.requests;
+            done.results = scan.results;
+        } else {
+            done.skip("web", chosen, &self.target, "your scope file names no host")?;
+        }
+
+        if wants("code") && !(self.folders.is_empty() && self.images.is_empty()) {
+            let folder = lists::usual_folder().ok_or("I don't know where to save the lists")?;
+            let mut lists = Lists::new(folder, self.offline, &write_log, &tell);
+            let places = self.folders.iter().map(|f| f.path().display().to_string());
+            for place in places.chain(self.images.iter().map(|i| i.name().to_string())) {
+                self.log
+                    .record(Timestamp::now(), "read", &place, "done", &[])?;
+            }
+            let scan = ferrobreach_code::scan(
                 &self.target,
-                hosts,
+                &self.folders,
+                &self.images,
                 chosen,
-                known,
+                code,
                 checklist,
-                &outside,
-                &write_log,
+                &mut lists,
                 &tell,
-            )
-            .await
-        })?;
-        Ok(scan)
+            );
+            if !self.folders.is_empty() {
+                done.looked_at.push(count(scan.files, "file"));
+            }
+            if !self.images.is_empty() {
+                done.looked_at
+                    .push(count(self.images.len(), "Docker image"));
+            }
+            done.results.extend(scan.results);
+            done.trouble = scan.trouble;
+        } else {
+            let why = "your scope file names no code folder and no Docker image";
+            done.skip("code", chosen, &self.target, why)?;
+        }
+        Ok(done)
+    }
+}
+
+impl Done {
+    /// Every check must leave a trace, also when its whole part did not run.
+    fn skip(
+        &mut self,
+        part: &str,
+        chosen: &[&'static str],
+        target: &str,
+        why: &str,
+    ) -> Result<(), Box<dyn Error>> {
+        for check in cards()?.of_part(part) {
+            let why = if chosen.contains(&check.id) {
+                why
+            } else {
+                LEFT_OUT
+            };
+            self.results.push(CheckResult {
+                check: check.id,
+                place: target.to_string(),
+                outcome: Outcome::NotChecked(why.to_string()),
+            });
+        }
+        Ok(())
     }
 }
 
 /// The result of a scan in the terminal.
-fn show(all: &Overview, known: &HashSet<i64>, sites: usize) {
+fn show(all: &Overview, known: &HashSet<i64>, done: &Done) {
     println!(
         "\n{BOLD}Ferrobreach   {}{BOLD:#}   {}",
         clean(&all.target),
         in_words(&all.scan.time)
     );
     println!(
-        "{sites} {}, {} requests. I only looked and changed nothing.\n",
-        if sites == 1 { "website" } else { "websites" },
-        all.scan.requests
+        "{}. I only looked and changed nothing.\n",
+        done.looked_at.join(", ")
     );
     show_bars(all);
     let mut shown = "";
@@ -263,7 +448,7 @@ fn show(all: &Overview, known: &HashSet<i64>, sites: usize) {
     println!("  ferrobreach view             see everything in a visual screen");
     println!("  ferrobreach report --open    see everything in your browser");
     println!("\nThis is not proof that everything is safe. It shows only what these");
-    println!("checks can see from outside.");
+    println!("checks can see.");
 }
 
 pub fn show_bars(all: &Overview) {

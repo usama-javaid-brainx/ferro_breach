@@ -1,0 +1,29 @@
+title = "A path in Nginx leads out of its folder"
+group = "server"
+severity = "high"
+why = "With /img../ in the address, a visitor can read files next to the folder, such as your code or your passwords."
+fix = "End both with a slash: the location and the alias."
+breaks = "The address without the slash at the end stops working for the folder itself. Links to files are the same as before."
+undo = "Remove the slash and reload."
+test = "curl -s -o /dev/null -w '%{http_code}' --path-as-is https://YOUR-SITE/img../ must show 404."
+
+[words]
+"alias" = "The folder on the server that belongs to an address."
+
+[[how]]
+with = "Nginx"
+do = "Add the / to the location."
+code = '''
+location /img/ {
+    alias /data/img/;
+}
+'''
+
+[[how]]
+with = "Simpler"
+do = "If the folder has the same name, use root. Then this mistake can't happen."
+code = '''
+location /img/ {
+    root /data;
+}
+'''

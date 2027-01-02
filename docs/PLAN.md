@@ -514,6 +514,9 @@ ferrobreach log                           show what the tool did
 ferrobreach checks                        list every check
 ferrobreach scan my-lab                   run all allowed checks, results stay local
 ferrobreach scan my-lab --only cookies    run only these checks (also --skip, --severity)
+ferrobreach scan my-shop --only code      look only at the code, packages and images
+ferrobreach scan my-shop --fail-on high   for a build server: an error when a problem is new
+ferrobreach scan my-shop --offline        use the saved lists of weak packages
 ferrobreach view                          see the findings in a visual screen
 ferrobreach paths                         show the attack paths
 ferrobreach fix FB-012                    show the fix for one finding

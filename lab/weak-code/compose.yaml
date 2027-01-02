@@ -1,0 +1,10 @@
+# Weak on purpose. Never start it.
+services:
+  db:
+    image: postgres
+    environment:
+      POSTGRES_PASSWORD: practice-lab-1
+    ports: ["5432:5432"]
+  helper:
+    image: example/helper:1.0
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]

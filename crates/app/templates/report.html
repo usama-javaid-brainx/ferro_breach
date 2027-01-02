@@ -116,8 +116,8 @@
 {% endif %}
 
 <div class="end">
-<p>{{ all.passed }} checks passed and {{ all.does_not_apply }} did not apply here. {{ all.scan.requests }} requests were sent. The tool only looked and changed nothing.</p>
-<p><b>This is not proof that everything is safe.</b> It shows only what these checks can see from outside.</p>
+<p>{{ all.passed }} checks passed and {{ all.does_not_apply }} did not apply here. {% if all.scan.requests > 0 %}{{ all.scan.requests }} requests were sent. {% endif %}The tool only looked and changed nothing.</p>
+<p><b>This is not proof that everything is safe.</b> It shows only what these checks can see.</p>
 <p><b>Before you share this page:</b> it shows an attacker where to begin. Send it only to people who repair these problems, and delete it afterwards.</p>
 <p>Made by Ferrobreach {{ version }}. This page works offline and sends nothing.</p>
 </div>

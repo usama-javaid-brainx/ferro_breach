@@ -1,0 +1,29 @@
+title = "A GitHub workflow gives strangers your keys"
+group = "workflows"
+severity = "critical"
+why = "Anyone can open a pull request. This workflow then fetches the stranger's code while it can use your secrets and change your project."
+fix = "Use the event pull_request. It runs the same tests without your secrets."
+breaks = "Steps that need a secret, such as a deploy, don't run for pull requests from strangers."
+undo = "Put the old event back, but never together with the code of the pull request."
+test = "Look at the log of a run from another account: it must show no secrets and only reading rights."
+
+[words]
+"Pull request" = "A suggestion to change your code. In a public project, everyone may send one."
+"Workflow" = "A list of steps that GitHub runs for you, for example your tests."
+
+[[how]]
+with = "Most projects"
+do = "Change the event, and give only reading rights."
+code = '''
+on: pull_request
+permissions:
+  contents: read
+'''
+
+[[how]]
+with = "You need to write a comment or a label"
+do = "Keep pull_request_target, but never fetch or run the code of the pull request. Read only its number and its labels."
+
+[[how]]
+with = "You need both"
+do = "Split it. One workflow with pull_request tests the code and saves a result. A second one with workflow_run reads the result as plain text and never runs it."

@@ -1,0 +1,51 @@
+name: Ferrobreach gate
+description: Stops a pull request that brings a new leaked key, weak package or unsafe setting.
+
+inputs:
+  fail-on:
+    description: Stop for new problems that are this bad or worse (low, medium, high or critical).
+    default: high
+  skip:
+    description: Folders that are not checked, one on each line.
+    default: ""
+  before:
+    description: The commit to compare with. Empty means the start of the pull request or push.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Today
+      id: today
+      shell: bash
+      run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+    # The public lists of known weaknesses. They change every day.
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ferrobreach
+        key: ferrobreach-lists-${{ steps.today.outputs.day }}
+    - name: Build Ferrobreach
+      shell: bash
+      env:
+        HERE: ${{ github.action_path }}
+      run: |
+        # From its own folder, so that no setting of your project changes the build.
+        cd "$HERE"
+        cargo build --release --locked --target-dir "$RUNNER_TEMP/ferrobreach"
+    - name: Compare before and after
+      shell: bash
+      # Values reach the script as settings, never as part of its text.
+      env:
+        HERE: ${{ github.action_path }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        SKIP: ${{ inputs.skip }}
+        BEFORE: ${{ inputs.before || github.event.pull_request.base.sha || github.event.before }}
+      run: |
+        # A new branch has no "before". GitHub writes only zeros then.
+        if [[ "$BEFORE" =~ ^0+$ ]]; then BEFORE=""; fi
+        skip=()
+        while IFS= read -r folder; do
+          if [ -n "$folder" ]; then skip+=("$folder"); fi
+        done <<< "$SKIP"
+        "$HERE/scripts/gate.sh" "$RUNNER_TEMP/ferrobreach/release/ferrobreach" \
+          "$GITHUB_WORKSPACE" "$BEFORE" HEAD "$FAIL_ON" ${skip[@]+"${skip[@]}"}

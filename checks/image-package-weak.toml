@@ -1,0 +1,40 @@
+title = "A system package in an image has a known weakness"
+group = "image"
+severity = "medium"
+why = "The weakness is public, but it is not rated as serious."
+fix = "Build the image again with a newer base image, with your next normal update."
+breaks = "A newer system package rarely breaks an app. Start the new image on a test server first."
+undo = "Start the old image again."
+test = "Scan the new image."
+
+[words]
+"Base image" = "The image that yours starts from, in the line with FROM."
+
+[[how]]
+with = "Every image"
+do = "Take the newest base image and build again. --no-cache makes sure that old steps are not used again."
+code = '''
+docker build --pull --no-cache -t YOUR-IMAGE .
+'''
+
+[[how]]
+with = "Debian and Ubuntu"
+do = "If the base image is not updated yet, do it in your Dockerfile."
+code = '''
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+'''
+
+[[how]]
+with = "Alpine"
+do = "The same."
+code = '''
+RUN apk upgrade --no-cache
+'''
+
+[[how]]
+with = "Have fewer packages"
+do = "An image without a shell and tools has much less to repair, for example the distroless or slim ones."
+
+[[how]]
+with = "Do it every week"
+do = "Build and publish again each week, also without a change of your own."

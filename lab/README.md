@@ -33,4 +33,18 @@ The weak HTTPS app has an expired certificate that no authority signed, and it
 still accepts TLS 1.0 and 1.1. Its key is in this folder on purpose. Never trust
 or reuse it.
 
+## Practice code
+
+`weak-code` is a small project with planted mistakes, and `safe-code` is the same
+project repaired. They are only read. Never install or start them: one package in
+`weak-code` was really made to steal money, and only its name is in our file.
+
+| File | Planted mistakes |
+| --- | --- |
+| `package-lock.json` | A harmful package, one that attackers use, and two weak ones |
+| `config/payment.js` | A private key (invented) |
+| `Dockerfile`, `compose.yaml` | Root, a password, an open database, too much power, no fixed version |
+| `nginx/`, `apache/` | A path that leads outside, lost headers, open lists, old TLS |
+| `.github/workflows/test.yml` | Code and text from strangers, too many rights |
+
 Never put this lab on the internet, and never put real data in it.

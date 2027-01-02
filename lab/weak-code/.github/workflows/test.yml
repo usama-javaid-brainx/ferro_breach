@@ -1,0 +1,13 @@
+# Weak on purpose. GitHub runs only the files in the main folder, so not this one.
+name: Test
+on: pull_request_target
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          allow-unsafe-pr-checkout: true
+      - uses: example/setup@v1
+      - run: echo "Testing ${{ github.event.pull_request.title }}"
