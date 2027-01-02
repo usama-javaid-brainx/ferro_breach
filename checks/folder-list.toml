@@ -3,3 +3,24 @@ group = "files"
 severity = "medium"
 why = "Visitors can find files that were never meant to be seen."
 fix = "Turn the list off. In Nginx: autoindex off; In Apache: Options -Indexes"
+breaks = "Visitors can't browse the folder any more. Direct links to files still work."
+undo = "Remove the line and reload."
+test = "curl -s https://YOUR-SITE/FOLDER/ must not show a list."
+
+[[how]]
+with = "Nginx"
+do = "Remove autoindex on, or write this."
+code = '''
+autoindex off;
+'''
+
+[[how]]
+with = "Apache"
+do = "Put this in the site file or in .htaccess."
+code = '''
+Options -Indexes
+'''
+
+[[how]]
+with = "After that"
+do = "Move files that visitors don't need out of the public folder. Hiding the list does not hide the files."

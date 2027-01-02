@@ -1,5 +1,7 @@
 //! The list of all checks. The words live in `checks/`, one text file per check.
 
+use std::collections::BTreeMap;
+
 use serde::Deserialize;
 
 /// How bad a problem is. The order matters: critical is the highest.
@@ -34,7 +36,28 @@ pub struct Check {
     pub severity: Severity,
     /// What an attacker can do with it.
     pub why: String,
+    /// The short fix, in one or two sentences.
     pub fix: String,
+    /// What may stop working after the fix.
+    pub breaks: String,
+    pub undo: String,
+    /// How a person can see without this tool that it is repaired.
+    pub test: String,
+    /// Security words that this card uses, explained.
+    #[serde(default)]
+    pub words: BTreeMap<String, String>,
+    /// The exact fix for each technology.
+    pub how: Vec<HowTo>,
+}
+
+/// The exact fix for one technology, such as Nginx or Rails.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HowTo {
+    pub with: String,
+    #[serde(rename = "do")]
+    pub step: String,
+    pub code: Option<String>,
 }
 
 const FILES: &[(&str, &str)] = &[
@@ -224,6 +247,10 @@ mod tests {
             assert!(check.title.len() > 10, "{} needs a title", check.id);
             assert!(check.why.len() > 20, "{} needs a reason", check.id);
             assert!(check.fix.len() > 20, "{} needs a fix", check.id);
+            for text in [&check.breaks, &check.undo, &check.test] {
+                assert!(!text.trim().is_empty(), "{} is not complete", check.id);
+            }
+            assert!(!check.how.is_empty(), "{} needs an exact fix", check.id);
         }
     }
 

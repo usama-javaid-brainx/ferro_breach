@@ -3,3 +3,24 @@ group = "dns"
 severity = "low"
 why = "Old test sites are often forgotten and get no updates."
 fix = "Delete it if nobody needs it. If it is yours, add it to scope.toml so that it is checked too."
+breaks = "People who still use the old site lose it. Ask first."
+undo = "Add the DNS record again."
+test = "Scan again after you changed the record or the scope file."
+
+[words]
+"Subdomain" = "A name in front of your domain, such as staging.shop.example."
+
+[[how]]
+with = "Still needed"
+do = "Add it to hosts in scope.toml if you own it, so the next scan looks at it too."
+code = '''
+hosts = ["YOUR-SITE", "staging.YOUR-SITE"]
+'''
+
+[[how]]
+with = "Not needed"
+do = "Stop the server, then delete its DNS record."
+
+[[how]]
+with = "Only for your team"
+do = "Put it behind a login or a VPN."

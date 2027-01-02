@@ -3,3 +3,27 @@ group = "https"
 severity = "high"
 why = "Anyone on the same network can read and change what visitors send, such as passwords."
 fix = "Get a free certificate from Let's Encrypt or AWS Certificate Manager and serve the site on port 443."
+breaks = "Old links and programs that use http need the redirect. Pictures and scripts with http addresses are blocked on an https page."
+undo = "Remove the new site block and reload the server."
+test = "curl -sI https://YOUR-SITE/ must answer."
+
+[words]
+"HTTPS" = "HTTP inside a closed envelope. Nobody on the way can read or change it."
+
+[[how]]
+with = "Nginx"
+do = "Certbot gets a free certificate and changes the Nginx files for you."
+code = '''
+sudo certbot --nginx -d YOUR-SITE
+'''
+
+[[how]]
+with = "Apache"
+do = "The same tool knows Apache."
+code = '''
+sudo certbot --apache -d YOUR-SITE
+'''
+
+[[how]]
+with = "AWS"
+do = "Ask for a free certificate in AWS Certificate Manager. Add a listener for HTTPS on port 443 to your load balancer and choose it there."

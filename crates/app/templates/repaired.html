@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{ rules }}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>{{ all.target }}: repair report</title>
+<style>{{ style|safe }}</style>
+</head>
+<body>
+<main>
+<div class="top"><b>Ferrobreach</b><span>{{ all.target }}</span><span>{{ when }}</span></div>
+<h1>Repair report</h1>
+<p>This page shows what was found, what was repaired, and when it was checked again. “Fixed” means that the same check looked at the same place again and found nothing wrong.</p>
+
+<dl class="sums">
+  <div><dt>found in total</dt><dd>{{ all.open.len() + all.closed.len() }}</dd></div>
+  <div><dt>fixed</dt><dd class="good">{{ groups[0].1.len() }}</dd></div>
+  {% if !groups[1].1.is_empty() %}<div><dt>no longer apply</dt><dd>{{ groups[1].1.len() }}</dd></div>{% endif %}
+  <div><dt>still open</dt><dd>{{ all.open.len() }}</dd></div>
+</dl>
+
+{% for (title, list) in &groups %}
+{% if !list.is_empty() %}
+<h2>{{ title }}</h2>
+<div class="wide"><table>
+<thead><tr><th>Number</th><th>Severity</th><th>Problem</th><th>Found</th><th>Checked again</th></tr></thead>
+<tbody>{% for p in list %}
+<tr><td>{{ p.finding.name() }}</td><td class="{{ self::class(&p.card.severity) }}"><b>{{ p.card.severity.word() }}</b></td><td>{{ p.card.title }}<div class="place">{{ p.finding.place }}</div><div class="place">Before: {{ p.finding.saw }}</div></td><td>{{ self::in_words(&p.finding.first_seen) }}</td><td>{{ self::in_words(&p.finding.last_checked) }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% endfor %}
+{% if all.closed.is_empty() %}<p>Nothing was repaired yet. Repair a problem, then run ferrobreach verify with its number.</p>{% endif %}
+
+{% if !all.open.is_empty() %}
+<h2>Still open</h2>
+<div class="wide"><table>
+<thead><tr><th>Number</th><th>Severity</th><th>Problem</th><th>Found</th><th>Last checked</th></tr></thead>
+<tbody>{% for p in &all.open %}
+<tr><td>{{ p.finding.name() }}</td><td class="{{ self::class(&p.card.severity) }}"><b>{{ p.card.severity.word() }}</b></td><td>{{ p.card.title }}<div class="place">{{ p.finding.place }}</div></td><td>{{ self::in_words(&p.finding.first_seen) }}</td><td>{{ self::in_words(&p.finding.last_checked) }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p>An attacker could use the open problems. Share this page only with people who may know them.</p>
+{% endif %}
+
+<div class="end">
+<p>The checks look from outside and see only a part of all possible weaknesses. This report is not a promise that the system is safe.</p>
+<p>Made by Ferrobreach {{ version }}.</p>
+</div>
+</main>
+</body>
+</html>

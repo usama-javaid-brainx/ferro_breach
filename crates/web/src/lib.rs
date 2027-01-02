@@ -11,6 +11,7 @@ mod visit;
 use ferrobreach_core::checklist::Checklist;
 use ferrobreach_core::results::{CheckResult, Results};
 use ferrobreach_core::scope::AllowedHost;
+use ferrobreach_core::secret::HIDDEN;
 use jiff::Timestamp;
 use rustls::RootCertStore;
 use url::Url;
@@ -42,6 +43,18 @@ impl Site {
     }
 }
 
+/// The places on this site where a check found a problem before.
+fn known_on(site: &Site, check: &str, results: &Results) -> Vec<Url> {
+    let places = results.known(check);
+    places
+        .iter()
+        // The address is not complete when a part of it was hidden.
+        .filter(|place| !place.contains(HIDDEN))
+        .filter_map(|place| Url::parse(place).ok())
+        .filter(|url| url.origin() == site.url.origin())
+        .collect()
+}
+
 /// What the scan needs from the world around it. Tests use their own.
 pub struct Outside {
     pub dns: Option<Dns>,
@@ -71,18 +84,21 @@ pub struct Scan {
 
 /// Look at all hosts of one target.
 ///
-/// `tell` gets short messages about the progress, and `log` every request.
+/// `known` holds the problems of earlier scans: check and place. They are always
+/// looked at again. `tell` gets short messages about the progress, and `log` every request.
+#[allow(clippy::too_many_arguments)]
 pub async fn scan(
     target: &str,
     tickets: Vec<AllowedHost>,
     chosen: &[&'static str],
+    known: Vec<(&'static str, String)>,
     checklist: &Checklist,
     outside: &Outside,
     log: &WriteLog<'_>,
     tell: &dyn Fn(&str),
 ) -> Result<Scan, NoAnswer> {
     let visitor = visit::Visitor::new(tickets, log).await?;
-    let mut results = Results::new(chosen);
+    let mut results = Results::new(chosen).with_known(known);
     let mut all_sites = Vec::new();
 
     for host in visitor.tickets() {

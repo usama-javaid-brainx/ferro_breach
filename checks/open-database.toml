@@ -3,3 +3,36 @@ group = "ports"
 severity = "high"
 why = "Robots look for open databases all day. Behind this port is your customers' data."
 fix = "Allow the database port only for your app server, in the firewall or the AWS security group. Let the database listen on a private address."
+breaks = "Programs outside your network that use this database directly stop working, for example a tool on your laptop."
+undo = "Open the port again only for the one address that needs it."
+test = "From a computer outside your network, this must fail: nc -vz YOUR-HOST PORT"
+
+[words]
+"Port" = "A numbered door of a computer. Each service waits behind its own number."
+
+[[how]]
+with = "Docker Compose"
+do = "Docker opens ports past many firewalls. Bind the port to your own computer, or remove the ports line if only other containers need it."
+code = '''
+ports:
+  - "127.0.0.1:5432:5432"
+'''
+
+[[how]]
+with = "Linux firewall (ufw)"
+do = "Allow only your app server. Use its private address."
+code = '''
+sudo ufw deny 5432/tcp
+sudo ufw insert 1 allow from 10.0.0.5 to any port 5432 proto tcp
+'''
+
+[[how]]
+with = "AWS"
+do = "In the security group of the database, delete the rule with source 0.0.0.0/0. Add one rule with the security group of your app server as the source."
+
+[[how]]
+with = "PostgreSQL"
+do = "Let it listen only on a private address. Change postgresql.conf and restart."
+code = '''
+listen_addresses = '10.0.0.6'
+'''

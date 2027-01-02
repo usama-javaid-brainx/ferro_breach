@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{ rules }}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>{{ all.target }}: {{ all.open.len() }} open problems</title>
+<style>{{ style|safe }}</style>
+</head>
+<body>
+<main>
+<div class="top"><b>Ferrobreach</b><span>{{ all.target }}</span><span>Scan of {{ when }}</span></div>
+
+{% match all.worst() %}
+{% when Some with (worst) %}
+<h1>{{ all.open.len() }} {% if all.open.len() == 1 %}problem is{% else %}problems are{% endif %} open</h1>
+<div class="first">
+  <h2>Fix this first</h2>
+  <p class="what"><span class="{{ self::class(&worst.card.severity) }}">{{ worst.card.severity.word() }}:</span> {{ worst.card.title }}</p>
+  <p class="place">{{ worst.finding.place }}</p>
+  <p>{{ worst.card.why }}</p>
+  <p><b>What to do:</b> {{ worst.card.fix }}</p>
+</div>
+{% when None %}
+<h1>No open problems in what was checked</h1>
+<p>That is good, but it is not proof that everything is safe. Read below what was not checked.</p>
+{% endmatch %}
+
+<div class="chart">
+{% for bar in bars %}
+  <div class="row">
+    <span class="{{ bar.class }}"><b>{{ bar.word }}</b></span>
+    <span class="n">{{ bar.count }}</span>
+    <svg class="{{ bar.class }}" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="{{ bar.width }}" height="10"/></svg>
+  </div>
+{% endfor %}
+</div>
+
+{% if !all.open.is_empty() %}
+<h2>Every problem, the worst first</h2>
+<div class="tools" hidden>
+  <input id="search" type="search" placeholder="Search, for example cookie" aria-label="Search the problems">
+  <button type="button" data-filter="all" aria-pressed="true">All</button>
+{% for bar in bars %}{% if bar.count > 0 %}
+  <button type="button" data-filter="{{ bar.class }}" aria-pressed="false">{{ bar.word }}</button>
+{% endif %}{% endfor %}
+</div>
+<p id="nothing" hidden>Nothing fits this search.</p>
+{% for p in all.open %}
+<details class="finding" data-severity="{{ self::class(&p.card.severity) }}"{% if loop.first %} open{% endif %}>
+  <summary>
+    <span class="sev {{ self::class(&p.card.severity) }}">{{ p.card.severity.word() }}</span>
+    <span class="title">{{ p.card.title }}</span>
+    <span class="id">{{ p.finding.name() }}</span>
+    <span class="place">{{ p.finding.place }}</span>
+  </summary>
+  <div class="body">
+    <h3>What I saw</h3>
+    <p class="saw">{{ p.finding.saw }}. {% if self::sure(&p.finding) == "proven" %}This is proven: the tool saw it itself.{% else %}This is possible: a person should look.{% endif %}</p>
+    <h3>Why it matters</h3>
+    <p>{{ p.card.why }}</p>
+    {% if !p.card.words.is_empty() %}
+    <dl class="words">{% for (word, meaning) in &p.card.words %}<div><dt>{{ word }}</dt><dd>{{ meaning }}</dd></div>{% endfor %}</dl>
+    {% endif %}
+    <h3>How to fix it</h3>
+    <p>{{ p.card.fix }}</p>
+    <div class="hows">
+      {% if p.card.how.len() > 1 %}
+      <div class="tabs" hidden>{% for how in &p.card.how %}<button type="button" class="tab" data-with="{{ how.with }}" aria-pressed="false">{{ how.with }}</button>{% endfor %}</div>
+      {% endif %}
+      {% for how in &p.card.how %}
+      <div class="how" data-with="{{ how.with }}">
+        <h4>{{ how.with }}</h4>
+        <p>{{ how.step }}</p>
+        {% if let Some(code) = &how.code %}<div class="code"><pre><code>{{ code.trim_end() }}</code></pre></div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <h3>What may break</h3>
+    <p>{{ p.card.breaks }}</p>
+    <h3>How to undo it</h3>
+    <p>{{ p.card.undo }}</p>
+    <h3>Check that it is repaired</h3>
+    <p>{{ p.card.test }}</p>
+    <div class="code"><pre><code>ferrobreach verify {{ p.finding.name() }}</code></pre></div>
+  </div>
+</details>
+{% endfor %}
+{% endif %}
+
+{% if all.older() > 0 %}
+<p>{{ all.older() }} of these are from an earlier scan. The last scan did not look at them again.</p>
+{% endif %}
+
+{% if !all.closed.is_empty() %}
+<h2>Repaired or gone</h2>
+<div class="wide"><table>
+<thead><tr><th>Number</th><th>Problem</th><th>Result</th><th>Checked</th></tr></thead>
+<tbody>{% for p in &all.closed %}
+<tr><td>{{ p.finding.name() }}</td><td>{{ p.card.title }}<div class="place">{{ p.finding.place }}</div></td><td class="good">{{ p.finding.status.word() }}</td><td>{{ self::in_words(&p.finding.last_checked) }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+
+<h2>What was not checked</h2>
+{% if all.not_checked.is_empty() %}
+<p>Every check gave a clear answer.</p>
+{% else %}
+<p>Nobody looked at these. So they are not “fine”, only unknown.</p>
+<div class="wide"><table>
+<thead><tr><th>Where</th><th>Why not</th><th>Checks</th></tr></thead>
+<tbody>{% for r in &all.not_checked %}
+<tr><td class="place">{{ r.place }}</td><td>{{ r.why }}</td><td>{{ r.checks.join(", ") }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+
+<div class="end">
+<p>{{ all.passed }} checks passed and {{ all.does_not_apply }} did not apply here. {{ all.scan.requests }} requests were sent. The tool only looked and changed nothing.</p>
+<p><b>This is not proof that everything is safe.</b> It shows only what these checks can see from outside.</p>
+<p><b>Before you share this page:</b> it shows an attacker where to begin. Send it only to people who repair these problems, and delete it afterwards.</p>
+<p>Made by Ferrobreach {{ version }}. This page works offline and sends nothing.</p>
+</div>
+</main>
+<script>{{ script|safe }}</script>
+</body>
+</html>

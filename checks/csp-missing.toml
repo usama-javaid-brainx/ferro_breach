@@ -3,3 +3,60 @@ group = "headers"
 severity = "medium"
 why = "This header is the second lock against foreign scripts in your pages (cross-site scripting)."
 fix = "Start with Content-Security-Policy-Report-Only: default-src 'self', repair what it reports, then switch it on."
+breaks = "Scripts, styles, fonts and pictures from other addresses are blocked, also inline scripts. So begin with Report-Only, which blocks nothing."
+undo = "Change the name of the header back to Content-Security-Policy-Report-Only."
+test = "Open the site with the developer tools. The console shows everything that would be blocked."
+
+[words]
+"Content-Security-Policy" = "A list in a header that tells the browser from where a page may load scripts, pictures and styles."
+"Cross-site scripting (XSS)" = "An attacker gets their own script to run in your page, in the browser of your visitor."
+
+[[how]]
+with = "Nginx"
+do = "Step 1, watch for some days. Step 2, remove -Report-Only from the name."
+code = '''
+add_header Content-Security-Policy-Report-Only "default-src 'self'; frame-ancestors 'self'" always;
+'''
+
+[[how]]
+with = "Apache"
+do = "The same two steps."
+code = '''
+Header always set Content-Security-Policy-Report-Only "default-src 'self'; frame-ancestors 'self'"
+'''
+
+[[how]]
+with = "Node (Express)"
+do = "Helmet has a good first policy. Begin with reportOnly."
+code = '''
+app.use(helmet({ contentSecurityPolicy: { reportOnly: true } }));
+'''
+
+[[how]]
+with = "Rails"
+do = "Change config/initializers/content_security_policy.rb."
+code = '''
+Rails.application.configure do
+  config.content_security_policy do |policy|
+    policy.default_src :self
+    policy.frame_ancestors :self
+  end
+  config.content_security_policy_report_only = true
+end
+'''
+
+[[how]]
+with = "Django"
+do = "From Django 6.0, change settings.py and add django.middleware.csp.ContentSecurityPolicyMiddleware to MIDDLEWARE. Older versions use the package django-csp."
+code = '''
+from django.utils.csp import CSP
+
+SECURE_CSP_REPORT_ONLY = {
+    "default-src": [CSP.SELF],
+    "frame-ancestors": [CSP.SELF],
+}
+'''
+
+[[how]]
+with = "Laravel"
+do = "Send the header from Nginx or Apache, as shown above. That also covers files that Laravel does not serve."

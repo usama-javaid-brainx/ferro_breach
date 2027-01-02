@@ -5,8 +5,8 @@ use ferrobreach_core::scope::AllowedHost;
 use scraper::{Html, Selector};
 use url::Url;
 
-use crate::Site;
-use crate::visit::{Answer, Ask, Visitor};
+use crate::visit::{Answer, Ask, NoAnswer, Visitor};
+use crate::{Site, known_on};
 
 /// The home page and a few more. App M6 brings the real page finder.
 const MOST_PAGES: usize = 10;
@@ -345,33 +345,62 @@ async fn check_cors(visitor: &Visitor<'_>, site: &Site, pages: &[Answer], result
     if !results.wants(&["cors-open"]) {
         return;
     }
-    let mut asked = false;
-    for page in pages.iter().take(4) {
-        for origin in [STRANGER, "null"] {
-            let ask = Ask {
-                origin: Some(origin),
-                ..Ask::PEEK
-            };
-            let Ok(answer) = visitor.get(&page.url, &ask).await else {
-                continue;
-            };
-            asked = true;
-            let allowed = answer.header("access-control-allow-origin");
-            let with_login = answer
-                .header("access-control-allow-credentials")
-                .is_some_and(|v| v.eq_ignore_ascii_case("true"));
-            if with_login && allowed.as_deref() == Some(origin) {
-                let saw = format!("it allowed {origin}, with cookies");
-                results.problem("cors-open", page.url.as_str(), &saw, Certainty::Proven);
-                return;
+    let known = known_on(site, "cors-open", results);
+    let others: Vec<&Url> = pages.iter().take(4).map(|p| &p.url).collect();
+    let others = others.into_iter().filter(|url| !known.contains(url));
+    let (mut asked, mut found) = (false, false);
+    for (url, was_bad) in known
+        .iter()
+        .map(|u| (u, true))
+        .chain(others.map(|u| (u, false)))
+    {
+        // One example is enough, because the rule is often the same everywhere.
+        if found && !was_bad {
+            break;
+        }
+        match allows_strangers(visitor, url).await {
+            Ok(Some(saw)) => {
+                found = true;
+                results.problem("cors-open", url.as_str(), &saw, Certainty::Proven);
             }
+            Ok(None) => {
+                asked = true;
+                results.now_fine("cors-open", url.as_str());
+            }
+            Err(why) if was_bad => {
+                results.not_checked("cors-open", url.as_str(), &why.to_string());
+            }
+            Err(_) => {}
         }
     }
-    if asked {
-        results.passed("cors-open", site.url.as_str());
-    } else {
-        results.not_checked("cors-open", site.url.as_str(), "no page answered");
+    let place = site.url.as_str();
+    if asked && !found {
+        results.passed("cors-open", place);
+    } else if !found {
+        results.not_checked("cors-open", place, "no page answered");
     }
+}
+
+async fn allows_strangers(visitor: &Visitor<'_>, url: &Url) -> Result<Option<String>, NoAnswer> {
+    for origin in [STRANGER, "null"] {
+        let ask = Ask {
+            origin: Some(origin),
+            ..Ask::PEEK
+        };
+        let answer = visitor.get(url, &ask).await?;
+        if answer.status.is_server_error() {
+            let why = format!("the server gave error {}", answer.status.as_u16());
+            return Err(NoAnswer::Failed(why));
+        }
+        let allowed = answer.header("access-control-allow-origin");
+        let with_login = answer
+            .header("access-control-allow-credentials")
+            .is_some_and(|v| v.eq_ignore_ascii_case("true"));
+        if with_login && allowed.as_deref() == Some(origin) {
+            return Ok(Some(format!("it allowed {origin}, with cookies")));
+        }
+    }
+    Ok(None)
 }
 
 /// A hostile server could send a very long text.

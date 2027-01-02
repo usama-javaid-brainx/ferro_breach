@@ -3,3 +3,46 @@ group = "cookies"
 severity = "medium"
 why = "Someone on the same network can read the cookie and take over the login."
 fix = "Add Secure to the cookie."
+breaks = "Login no longer works over plain http. Your live site needs HTTPS first."
+undo = "Remove the setting and restart the app."
+test = "curl -sI LOGIN-PAGE | grep -i set-cookie"
+
+[words]
+"Cookie" = "A small text that the browser sends back with every request. A login cookie proves who you are."
+
+[[how]]
+with = "Node (Express)"
+do = "Change the settings of express-session."
+code = '''
+cookie: { secure: true, httpOnly: true, sameSite: "lax" }
+'''
+
+[[how]]
+with = "Rails"
+do = "Change config/initializers/session_store.rb."
+code = '''
+Rails.application.config.session_store :cookie_store,
+  key: "_app_session", secure: Rails.env.production?
+'''
+
+[[how]]
+with = "Laravel"
+do = "Change .env, then run php artisan config:clear."
+code = '''
+SESSION_SECURE_COOKIE=true
+'''
+
+[[how]]
+with = "Django"
+do = "Change settings.py."
+code = '''
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+'''
+
+[[how]]
+with = "Nginx"
+do = "Use this only if you can't change the app. One line for all three cookie rules, because Nginx uses only the first line that fits. It changes every cookie of the app behind it."
+code = '''
+proxy_cookie_flags ~ secure httponly samesite=lax;
+'''

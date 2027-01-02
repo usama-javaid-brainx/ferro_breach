@@ -3,3 +3,19 @@ group = "https"
 severity = "medium"
 why = "After that day every visitor sees a warning, and apps stop working."
 fix = "Renew it now, and find out why the automatic renewal did not run."
+breaks = "Nothing. The server needs a reload to use the new file."
+undo = "Not needed."
+test = "echo | openssl s_client -connect YOUR-SITE:443 2>/dev/null | openssl x509 -noout -enddate"
+
+[[how]]
+with = "Let's Encrypt"
+do = "Renew now, then test that it also works by itself."
+code = '''
+sudo certbot renew
+sudo certbot renew --dry-run
+systemctl list-timers | grep certbot
+'''
+
+[[how]]
+with = "AWS"
+do = "AWS Certificate Manager renews by itself only if its DNS record still exists. Look at the renewal status of the certificate and add the missing CNAME record."

@@ -3,3 +3,30 @@ group = "dns"
 severity = "medium"
 why = "Without an SPF record, mail servers can't see which senders are real."
 fix = "Add a TXT record with your real senders, such as v=spf1 include:_spf.google.com -all. If you never send email: v=spf1 -all"
+breaks = "Email from a service that you forgot in the list may go to spam. Newsletter and invoice tools are often forgotten."
+undo = "Change -all to ~all while you look for forgotten senders."
+test = "dig +short TXT YOUR-DOMAIN | grep spf1"
+
+[words]
+"SPF" = "A public list of the servers that may send email for your domain."
+
+[[how]]
+with = "You use Google Workspace"
+do = "Add one TXT record for your domain. Only one SPF record may exist."
+code = '''
+v=spf1 include:_spf.google.com ~all
+'''
+
+[[how]]
+with = "You use Microsoft 365"
+do = "The same, with the name of Microsoft."
+code = '''
+v=spf1 include:spf.protection.outlook.com ~all
+'''
+
+[[how]]
+with = "This domain sends no email"
+do = "Say so. This is the strongest rule."
+code = '''
+v=spf1 -all
+'''

@@ -122,6 +122,8 @@ async fn private_files(visitor: &Visitor<'_>, site: &Site, results: &mut Results
             tally.found = true;
             let saw = "anyone can download it. I read only the first part and saved nothing";
             results.problem("private-file", url.as_str(), saw, Certainty::Proven);
+        } else {
+            results.now_fine("private-file", url.as_str());
         }
     }
     tally.finish("private-file", site, results);
@@ -140,6 +142,8 @@ async fn folders(visitor: &Visitor<'_>, site: &Site, results: &mut Results) {
             tally.found = true;
             let saw = "it lists the files inside";
             results.problem("folder-list", url.as_str(), saw, Certainty::Proven);
+        } else {
+            results.now_fine("folder-list", url.as_str());
         }
     }
     tally.finish("folder-list", site, results);
@@ -156,6 +160,8 @@ async fn debug_pages(visitor: &Visitor<'_>, site: &Site, results: &mut Results) 
             tally.found = true;
             let saw = "it shows internal settings";
             results.problem("debug-page", url.as_str(), saw, Certainty::Proven);
+        } else {
+            results.now_fine("debug-page", url.as_str());
         }
     }
     if let Some(url) = site.at(NOWHERE) {
@@ -169,6 +175,8 @@ async fn debug_pages(visitor: &Visitor<'_>, site: &Site, results: &mut Results) 
                     tally.found = true;
                     let saw = format!("the error page shows the debug mode of {framework}");
                     results.problem("debug-page", site.url.as_str(), &saw, Certainty::Proven);
+                } else {
+                    results.now_fine("debug-page", site.url.as_str());
                 }
             }
             Err(why) => tally.failed = Some(why.to_string()),

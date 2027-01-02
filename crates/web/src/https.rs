@@ -179,7 +179,7 @@ async fn check_redirect(
             let end = answer.points_to.as_ref().unwrap_or(&answer.url);
             let bad = (end.scheme() != "https")
                 .then(|| format!("it ends at {}", end.origin().ascii_serialization()));
-            results.judge("https-redirect", plain.url.as_str(), bad);
+            results.judge("https-redirect", name, bad);
         }
         Err(why) => results.not_checked("https-redirect", name, &why.to_string()),
     }

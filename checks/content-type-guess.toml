@@ -3,3 +3,49 @@ group = "headers"
 severity = "low"
 why = "A file that a user uploaded could then run as a script."
 fix = "Send X-Content-Type-Options: nosniff with every answer."
+breaks = "A script or style that is sent with a wrong type stops working."
+undo = "Remove the header and reload."
+test = "curl -sI https://YOUR-SITE/ | grep -i nosniff"
+
+[[how]]
+with = "Nginx"
+do = "Put this inside server { }. A location with its own add_header does not use this one, so repeat it there."
+code = '''
+add_header X-Content-Type-Options "nosniff" always;
+'''
+
+[[how]]
+with = "Apache"
+do = "Put this in the site file. It needs mod_headers."
+code = '''
+Header always set X-Content-Type-Options "nosniff"
+'''
+
+[[how]]
+with = "Node (Express)"
+do = "Helmet sends it by itself."
+code = '''
+npm install helmet
+
+const helmet = require("helmet");
+app.use(helmet());
+'''
+
+[[how]]
+with = "Django"
+do = "Check that SecurityMiddleware is in MIDDLEWARE in settings.py."
+code = '''
+SECURE_CONTENT_TYPE_NOSNIFF = True
+'''
+
+[[how]]
+with = "Next.js"
+do = "Add this to next.config.js."
+code = '''
+async headers() {
+  return [{
+    source: "/:path*",
+    headers: [{ key: "X-Content-Type-Options", value: "nosniff" }],
+  }];
+}
+'''
