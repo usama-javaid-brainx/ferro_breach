@@ -1,0 +1,5 @@
+title = "A login cookie does not say when it may travel"
+group = "cookies"
+severity = "low"
+why = "Another website may be able to send requests in the name of the visitor (CSRF)."
+fix = "Add SameSite=Lax, or Strict if nobody comes from another site while logged in."

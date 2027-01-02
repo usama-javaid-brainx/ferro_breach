@@ -1,0 +1,5 @@
+title = "There is a subdomain that is not in your scope file"
+group = "dns"
+severity = "low"
+why = "Old test sites are often forgotten and get no updates."
+fix = "Delete it if nobody needs it. If it is yours, add it to scope.toml so that it is checked too."

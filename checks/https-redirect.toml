@@ -1,0 +1,5 @@
+title = "HTTP does not go to HTTPS"
+group = "https"
+severity = "medium"
+why = "A visitor who types the address without https stays on the unprotected version."
+fix = "Answer every HTTP request with a 301 redirect to the same address with https."

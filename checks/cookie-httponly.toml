@@ -1,0 +1,5 @@
+title = "Scripts can read a login cookie"
+group = "cookies"
+severity = "medium"
+why = "One foreign script in a page is enough to steal the login."
+fix = "Add HttpOnly to the cookie."

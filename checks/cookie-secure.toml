@@ -1,0 +1,5 @@
+title = "A login cookie can travel without HTTPS"
+group = "cookies"
+severity = "medium"
+why = "Someone on the same network can read the cookie and take over the login."
+fix = "Add Secure to the cookie."

@@ -1,0 +1,5 @@
+title = "The website has no HTTPS"
+group = "https"
+severity = "high"
+why = "Anyone on the same network can read and change what visitors send, such as passwords."
+fix = "Get a free certificate from Let's Encrypt or AWS Certificate Manager and serve the site on port 443."

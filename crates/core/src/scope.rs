@@ -8,7 +8,7 @@
 //!
 //! ```compile_fail,E0451
 //! use ferrobreach_core::scope::{AllowedHost, Level};
-//! let cheat = AllowedHost { name: "example.com".to_string(), level: Level::Look };
+//! let cheat = AllowedHost { name: "example.com".to_string(), level: Level::Look, ports: None };
 //! ```
 
 use std::fmt;
@@ -82,6 +82,9 @@ pub struct Target {
     level: Level,
     #[serde(default)]
     hosts: Vec<String>,
+    /// Only these ports may be tested. Without this line, every port may.
+    #[serde(default)]
+    ports: Option<Vec<u16>>,
     #[serde(default)]
     aws_accounts: Vec<String>,
 }
@@ -91,11 +94,32 @@ pub struct Target {
 pub struct AllowedHost {
     name: String,
     level: Level,
+    ports: Option<Vec<u16>>,
 }
 
 impl AllowedHost {
     pub fn name(&self) -> &str {
         &self.name
+    }
+
+    /// The only ports that may be tested, if the scope file names them.
+    pub fn ports(&self) -> Option<&[u16]> {
+        self.ports.as_deref()
+    }
+
+    pub fn allows_port(&self, port: u16) -> bool {
+        self.ports.as_ref().is_none_or(|list| list.contains(&port))
+    }
+
+    /// The same ticket for fewer ports. It can only become smaller.
+    pub fn only_ports(mut self, wanted: &[u16]) -> AllowedHost {
+        let kept = wanted
+            .iter()
+            .copied()
+            .filter(|port| self.allows_port(*port))
+            .collect();
+        self.ports = Some(kept);
+        self
     }
 
     pub fn level(&self) -> Level {
@@ -164,7 +188,7 @@ impl Scope {
                 hosts: target
                     .hosts
                     .iter()
-                    .map(|h| host_ticket(h, wanted))
+                    .map(|h| target.host_ticket(h, wanted))
                     .collect(),
                 accounts: target
                     .aws_accounts
@@ -178,7 +202,7 @@ impl Scope {
             if target.hosts.iter().any(|h| tidy_host(h) == host) {
                 target.check_level(wanted)?;
                 return Ok(Tickets {
-                    hosts: vec![host_ticket(&host, wanted)],
+                    hosts: vec![target.host_ticket(&host, wanted)],
                     accounts: vec![],
                 });
             }
@@ -215,6 +239,16 @@ impl Scope {
                 }
                 places.push(tidy_host(host));
             }
+            if target
+                .ports
+                .as_ref()
+                .is_some_and(|p| p.is_empty() || p.contains(&0))
+            {
+                return bad(format!(
+                    "{}: write at least one real port, or delete the ports line",
+                    target.name
+                ));
+            }
             for account in &target.aws_accounts {
                 if account.len() != 12 || !account.chars().all(|c| c.is_ascii_digit()) {
                     return bad(format!("AWS account \"{account}\" must have 12 digits"));
@@ -238,6 +272,14 @@ impl Scope {
 }
 
 impl Target {
+    fn host_ticket(&self, host: &str, level: Level) -> AllowedHost {
+        AllowedHost {
+            name: tidy_host(host),
+            level,
+            ports: self.ports.clone(),
+        }
+    }
+
     fn check_level(&self, wanted: Level) -> Result<(), Refused> {
         if wanted > self.level {
             return Err(Refused::LevelTooHigh {
@@ -264,13 +306,6 @@ fn tidy_host(host: &str) -> String {
     host.strip_suffix('.').unwrap_or(host).to_ascii_lowercase()
 }
 
-fn host_ticket(host: &str, level: Level) -> AllowedHost {
-    AllowedHost {
-        name: tidy_host(host),
-        level,
-    }
-}
-
 fn account_ticket(number: &str, level: Level) -> AllowedAccount {
     AllowedAccount {
         number: number.to_string(),
@@ -291,7 +326,11 @@ fn is_plain_host(host: &str) -> bool {
 /// Only the tests of this crate can use this shortcut. It is never shipped.
 #[cfg(test)]
 pub(crate) fn ticket_for_tests(host: &str) -> AllowedHost {
-    host_ticket(host, Level::Look)
+    AllowedHost {
+        name: tidy_host(host),
+        level: Level::Look,
+        ports: None,
+    }
 }
 
 #[cfg(test)]
@@ -434,11 +473,23 @@ mod tests {
     }
 
     #[test]
+    fn ports_can_only_become_fewer() {
+        let scope = with_target("name = \"x\"\nhosts = [\"a.b\"]\nports = [80, 443]").unwrap();
+        let tickets = scope.allow("x", Level::Look, day("2027-01-01")).unwrap();
+        let ticket = tickets.hosts[0].clone();
+        assert!(ticket.allows_port(443) && !ticket.allows_port(22));
+        let smaller = ticket.only_ports(&[443, 22]);
+        assert_eq!(smaller.ports(), Some(&[443][..]));
+    }
+
+    #[test]
     fn mistakes_in_the_file_are_refused() {
         // A typing mistake must not silently change what is allowed.
         assert!(with_target("name = \"x\"\nhosts = [\"a.b\"]\nlevl = \"look\"").is_err());
         assert!(with_target("name = \"x\"\nhosts = [\"a.b\"]\nlevel = \"attack\"").is_err());
         assert!(with_target("name = \"x\"").is_err());
+        assert!(with_target("name = \"x\"\nhosts = [\"a.b\"]\nports = []").is_err());
+        assert!(with_target("name = \"x\"\nhosts = [\"a.b\"]\nports = [70000]").is_err());
         assert!(with_target("name = \"x\"\naws_accounts = [\"123\"]").is_err());
         assert!(with_target("name = \"x\"\nhosts = [\"a.b\", \"a.b\"]").is_err());
         assert!(with_target("name = \"a.b\"\nhosts = [\"a.b\"]").is_err());

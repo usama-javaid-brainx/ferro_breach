@@ -1,0 +1,5 @@
+title = "The HTTPS certificate is not valid"
+group = "https"
+severity = "high"
+why = "Browsers show a warning. Visitors who learn to ignore it can't see a real attack any more."
+fix = "Install a certificate for this exact name from a public authority, with the whole chain, and renew it automatically."

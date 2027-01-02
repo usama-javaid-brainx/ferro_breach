@@ -1,0 +1,154 @@
+//! What the checks found, and honestly also what they could not check.
+
+use std::collections::HashSet;
+
+use crate::secret::safe_target;
+
+/// The reason when a person did not choose a check.
+pub const LEFT_OUT: &str = "you left it out";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Certainty {
+    /// The tool saw it itself.
+    Proven,
+    /// There are signs, but a person must look.
+    Possible,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Outcome {
+    Problem {
+        saw: String,
+        certainty: Certainty,
+    },
+    Passed,
+    /// The check failed, was refused or was skipped. This is never "passed".
+    NotChecked(String),
+    /// The check makes no sense here, such as email records for an IP address.
+    DoesNotApply(String),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct CheckResult {
+    pub check: &'static str,
+    pub place: String,
+    pub outcome: Outcome,
+}
+
+/// Collects results, but only for the checks that were chosen.
+#[derive(Debug)]
+pub struct Results {
+    chosen: HashSet<&'static str>,
+    list: Vec<CheckResult>,
+}
+
+impl Results {
+    pub fn new(chosen: &[&'static str]) -> Results {
+        Results {
+            chosen: chosen.iter().copied().collect(),
+            list: Vec::new(),
+        }
+    }
+
+    /// Is at least one of these checks wanted? If not, no request is needed.
+    pub fn wants(&self, checks: &[&str]) -> bool {
+        checks.iter().any(|c| self.chosen.contains(c))
+    }
+
+    pub fn problem(&mut self, check: &'static str, place: &str, saw: &str, certainty: Certainty) {
+        let saw = saw.to_string();
+        self.add(check, place, Outcome::Problem { saw, certainty });
+    }
+
+    pub fn passed(&mut self, check: &'static str, place: &str) {
+        self.add(check, place, Outcome::Passed);
+    }
+
+    pub fn not_checked(&mut self, check: &'static str, place: &str, why: &str) {
+        self.add(check, place, Outcome::NotChecked(why.to_string()));
+    }
+
+    pub fn does_not_apply(&mut self, check: &'static str, place: &str, why: &str) {
+        self.add(check, place, Outcome::DoesNotApply(why.to_string()));
+    }
+
+    /// Say "does not apply" only if this check has no result for this place yet.
+    pub fn does_not_apply_if_quiet(&mut self, check: &'static str, place: &str, why: &str) {
+        let has_result = |r: &CheckResult| r.check == check && r.place.starts_with(place);
+        if !self.list.iter().any(has_result) {
+            self.does_not_apply(check, place, why);
+        }
+    }
+
+    /// A problem when `bad` holds the reason, and passed when it is empty.
+    pub fn judge(&mut self, check: &'static str, place: &str, bad: Option<String>) {
+        match bad {
+            Some(saw) => self.problem(check, place, &saw, Certainty::Proven),
+            None => self.passed(check, place),
+        }
+    }
+
+    fn add(&mut self, check: &'static str, place: &str, outcome: Outcome) {
+        // A link on a page can hold a token, so it is cleaned here, once for all.
+        let result = CheckResult {
+            check,
+            place: safe_target(place),
+            outcome,
+        };
+        if self.chosen.contains(check) && !self.list.contains(&result) {
+            self.list.push(result);
+        }
+    }
+
+    /// Every check must leave a trace. One without any result is "not checked".
+    pub fn finish(
+        mut self,
+        all: impl Iterator<Item = &'static str>,
+        place: &str,
+    ) -> Vec<CheckResult> {
+        for check in all {
+            if self.list.iter().any(|r| r.check == check) {
+                continue;
+            }
+            let why = if self.chosen.contains(check) {
+                "there was nothing to look at"
+            } else {
+                LEFT_OUT
+            };
+            self.list.push(CheckResult {
+                check,
+                place: place.to_string(),
+                outcome: Outcome::NotChecked(why.to_string()),
+            });
+        }
+        self.list
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_skipped_check_is_never_passed() {
+        let mut results = Results::new(&["a", "c"]);
+        results.passed("a", "x");
+        results.passed("b", "x"); // not chosen, so it is not kept
+        let list = results.finish(["a", "b", "c"].into_iter(), "my-lab");
+        assert_eq!(list.len(), 3);
+        assert_eq!(list[0].outcome, Outcome::Passed);
+        assert_eq!(
+            list[1].outcome,
+            Outcome::NotChecked("you left it out".into())
+        );
+        assert!(matches!(list[2].outcome, Outcome::NotChecked(_)));
+    }
+
+    #[test]
+    fn a_token_in_an_address_is_not_kept() {
+        let mut results = Results::new(&["a"]);
+        results.passed("a", "https://a.example/x?token=abc");
+        let list = results.finish(["a"].into_iter(), "");
+        assert!(!list[0].place.contains("abc"));
+    }
+}

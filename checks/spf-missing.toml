@@ -1,0 +1,5 @@
+title = "Others can send email in your name (SPF)"
+group = "dns"
+severity = "medium"
+why = "Without an SPF record, mail servers can't see which senders are real."
+fix = "Add a TXT record with your real senders, such as v=spf1 include:_spf.google.com -all. If you never send email: v=spf1 -all"

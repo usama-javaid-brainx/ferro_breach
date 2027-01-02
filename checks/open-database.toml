@@ -1,0 +1,5 @@
+title = "A database answers from outside"
+group = "ports"
+severity = "high"
+why = "Robots look for open databases all day. Behind this port is your customers' data."
+fix = "Allow the database port only for your app server, in the firewall or the AWS security group. Let the database listen on a private address."

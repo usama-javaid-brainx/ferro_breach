@@ -9,13 +9,15 @@ nobody enters the room without one.
 **How it works inside.** `crates/core/src/scope.rs` is the ticket office. It
 reads the file, compares names exactly, and gives back an `AllowedHost` or an
 `AllowedAccount`. The fields of these tickets are private, so no other code can
-make one. Every check will ask for a ticket, so code that skips the gate does
+make one. Every check asks for a ticket, so code that skips the gate does
 not compile. One test proves this.
 
 The gate also refuses a file with a mistake: a misspelled word, a `*`, a whole
 network, a web address instead of a name, or the same host twice.
 
+The optional line `ports = [443, 8080]` allows only these ports of a target.
+
 **How to use it.** Run `ferrobreach init`, then `ferrobreach check NAME`.
 
-**What it can't do.** It can't know if your permission is real. It also trusts
-names: if someone changes where a name points, the gate does not notice.
+**What it can't do.** It can't know if your permission is real. A name
+that points into a private network is refused when the scan starts.

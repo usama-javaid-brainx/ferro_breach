@@ -8,7 +8,9 @@ publish.workspace = true
 [dependencies]
 clap.workspace = true
 ferrobreach-core = { path = "../core" }
+ferrobreach-web = { path = "../web" }
 jiff.workspace = true
+tokio.workspace = true
 
 [dev-dependencies]
 tempfile = "3"

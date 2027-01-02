@@ -1,0 +1,5 @@
+title = "Browsers are not told to always use HTTPS"
+group = "headers"
+severity = "medium"
+why = "Without the Strict-Transport-Security header, the first visit can be redirected to a false site."
+fix = "Send Strict-Transport-Security: max-age=31536000 when every page works with HTTPS. Start with a short time."

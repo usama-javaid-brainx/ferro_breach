@@ -3,7 +3,7 @@
 How could someone attack or misuse Ferrobreach, and what stops it? This page
 grows with every milestone that adds a new danger.
 
-| What could go wrong | What stops it in App M1 | What is left |
+| What could go wrong | What stops it today | What is left |
 | --- | --- | --- |
 | Someone scans a target without permission | Scope gate, no option to skip it, activity log | A person can write a false permission |
 | A wide entry such as `*` allows too much | The gate accepts only exact names | None known |
@@ -12,11 +12,18 @@ grows with every milestone that adds a new danger.
 | The tool overloads a server | Speed limit per host | Two copies at the same time |
 | A secret leaks through the log | Values with secret names and passwords in web addresses are hidden. The folder and the file are private | Secrets with innocent names |
 | Hidden codes in a name change your terminal | Control characters are removed before printing | None known |
-| A name points to a new address after approval | Nothing yet | App M2 must decide this before the first request |
-| A redirect sends the tool to another website | Nothing yet, and no requests are sent in App M1 | App M2 must ask the scope gate again after each redirect |
+| A name points to a new address in the middle of a scan | Each name is looked up once, and the whole scan uses that address | None known |
+| A name points into a private network, or to the address that gives a cloud server its keys | The scan refuses private addresses, unless the same address is also in `scope.toml`. The key address (169.254.169.254) is always refused | Rare networks that hide a private address inside a public IPv6 one |
+| A redirect sends the tool to another website | The gate is asked again before every request, also after a redirect. A test proves it | None known |
+| A harmless link deletes or buys something | Only GET. Links with a `?` or words such as `delete` and `logout` stay closed | A site that changes things behind a link with an innocent name |
 | Someone reads the saved results | Results folder is private, and no secrets are saved | App M3 must protect the results file and old reports |
-| A failed check looks like a good result | No checks exist yet | App M2 must show "not checked", never "passed" |
-| A scanned site sends a harmful answer | No scans exist yet | App M2 must limit size and time, and treat every answer as plain text |
+| A failed check looks like a good result | Every chosen check must leave a result. Errors, a firewall (403) and silence become "not checked" | A firewall that gives false pages instead of a 403 |
+| "No problems" is understood as "safe" | Every scan ends with a sentence about its limits | People who do not read it |
+| A scanned site sends a harmful or endless answer | Limits for size, time, redirects and requests. Scripts are read but never run. Control characters are removed before printing | A mistake in a library that reads HTML or certificates |
+| The scan overloads a weak server | Five requests a second, at most 1500 in one scan, and a full stop when the server says "slow down" | A very small server |
+| A found secret is shown or saved | The tool tells only what kind of secret and where. Contents of private files are never kept | None known |
+| Someone else learns what you scan | No data goes to us or to a search service | Your DNS server sees the names that were looked up |
+| The scan accepts a false certificate | It must, so that it can report it. So it never sends a password or cookie | App M6, where the tool logs in, must refuse bad certificates |
 | A person writes that they own a target, but they don't | The scope file has an owner name and an end date | App M6 must ask for proof before active tests |
 | The test browser opens a site without permission | No browser is used yet | App M6 must block every address that is not in the scope file, and use an empty profile |
 | A recording from the browser holds passwords | No recordings are read yet | App M6 must remove cookies and passwords before it saves anything |

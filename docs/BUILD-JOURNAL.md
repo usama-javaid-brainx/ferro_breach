@@ -253,3 +253,39 @@ lesson explains it, so nothing is a black box.
 
 **Try it yourself.** `cargo run -- init --lab`, then
 `cargo run -- check my-lab`.
+
+## Step 11. App M2, the first scan (2 January 2027, branch `m2`)
+
+**What we wanted.** Look at a website from outside, like a careful visitor, and
+say what is weak. Find everything we planted in the lab, and stay quiet about
+the repaired copy.
+
+**What we did.**
+
+1. Built one door to the network. It asks for the ticket, keeps the speed, and
+   writes the log before each request.
+2. Wrote 27 checks in seven groups: ports, HTTPS, headers, cookies, files,
+   JavaScript and DNS. Each one has a reason and a short fix.
+3. Added `ferrobreach checks` and `ferrobreach scan`, with ways to choose.
+4. Added the line `ports` to the scope file, so that a scan of the lab does not
+   touch other programs on your computer.
+5. Planted more mistakes in the lab, and added a site with weak HTTPS.
+6. Compared the result with ZAP. See [the table](compare/zap-m2.md).
+
+**Why this way.** A scanner that cries wolf is soon ignored. So the repaired
+site answers "200 OK" to every address, like many React apps do, and the tests
+fail if the tool reports even one problem there.
+
+**What went wrong.**
+
+- A firewall that refuses every visit first looked like a site without
+  problems. Now it is "not checked".
+- The old lab permission covered every port of your computer, also programs that
+  have nothing to do with the lab. New files list only the lab ports.
+
+**What is still weak.** The tool does not log in, so it can't see what is behind
+the login. It reads headers only on the home page. Results are not saved yet.
+Nobody has used it on a real website yet.
+
+**Try it yourself.** Start the lab, then `cargo run -- scan my-lab`. Read the
+[App M2 lesson](learn/m2.md).

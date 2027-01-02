@@ -1,0 +1,5 @@
+title = "False email in your name is not stopped (DMARC)"
+group = "dns"
+severity = "medium"
+why = "DMARC tells other mail servers to refuse false email. Without it, or with p=none, they may accept it."
+fix = "Add a TXT record at _dmarc with p=none and a report address, read the reports, then change it to quarantine and reject."

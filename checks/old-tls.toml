@@ -1,0 +1,5 @@
+title = "The server still accepts old TLS versions"
+group = "https"
+severity = "medium"
+why = "TLS 1.0 and 1.1 have known weaknesses and are no longer allowed by standards such as PCI DSS."
+fix = "Allow only TLS 1.2 and 1.3. In Nginx: ssl_protocols TLSv1.2 TLSv1.3;"

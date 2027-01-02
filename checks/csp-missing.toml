@@ -1,0 +1,5 @@
+title = "There is no Content-Security-Policy"
+group = "headers"
+severity = "medium"
+why = "This header is the second lock against foreign scripts in your pages (cross-site scripting)."
+fix = "Start with Content-Security-Policy-Report-Only: default-src 'self', repair what it reports, then switch it on."

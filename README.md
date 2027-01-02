@@ -4,11 +4,12 @@ Ferrobreach finds weaknesses in web apps and AWS, shows how they join into one
 attack, and gives the fix for each one. It is written in Rust and runs on your
 own computer. Its first job is to help keep its owner's own app and cloud safe.
 
-**Status: App M1.** The safety gate works. There are no scans yet: those start
-in App M2. We first finish the tool for web applications (App M1 to App M10),
+**Status: App M2.** It looks at your site from outside with 27 checks: open
+ports, HTTPS, headers, cookies, private files, public JavaScript and DNS. It does
+not log in or attack yet, and results are not saved yet. We first finish the tool for web applications (App M1 to App M10),
 then add AWS (AWS M1 to AWS M6), and build an optional web dashboard last.
 
-![The gate allows the practice lab](docs/images/m1-allowed.png)
+![A scan of the weak practice site](docs/images/m2-scan.png)
 
 ## Try it
 
@@ -18,6 +19,8 @@ You need [Rust](https://rustup.rs). The right version installs itself.
 cargo run -- init --lab           # allow only the practice lab on your computer
 cargo run -- check my-lab         # may I test this?
 cargo run -- check example.com    # refused: it is not in your scope file
+docker compose -f lab/compose.yaml up -d --wait    # start the practice lab
+cargo run -- scan my-lab          # look for weaknesses
 cargo run -- log                  # what did the tool do?
 ```
 
@@ -37,7 +40,8 @@ cargo run -- log                  # what did the tool do?
 | Use the tool | [Usage guide](docs/USAGE-GUIDE.md) |
 | Know how one feature works | [Feature pages](docs/features/) |
 | See how it was built, step by step | [Build journal](docs/BUILD-JOURNAL.md) |
-| Understand the App M1 code | [App M1 lesson](docs/learn/m1.md) |
+| Understand the code | Lessons: [App M1](docs/learn/m1.md), [App M2](docs/learn/m2.md) |
+| Compare it with another tool | [Ferrobreach and ZAP on the lab](docs/compare/zap-m2.md) |
 | Know what comes next | [Plan](docs/PLAN.md) |
 | Know how the tool itself could be attacked | [Threat model](docs/THREAT-MODEL.md) |
 | Practise safely | [Practice lab](lab/README.md) |
